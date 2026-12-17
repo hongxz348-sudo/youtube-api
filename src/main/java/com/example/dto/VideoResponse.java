@@ -12,6 +12,8 @@ public class VideoResponse {
     private UUID id;
     private String title;
     private String description;
+    private String thumbnailUrl;
+    private String videoUrl;
     private VideoStatus status;
     private VideoVisibility visibility;
     private Instant createdAt;
@@ -20,6 +22,8 @@ public class VideoResponse {
             UUID id,
             String title,
             String description,
+            String thumbnailUrl,
+            String videoUrl,
             VideoStatus status,
             VideoVisibility visibility,
             Instant createdAt) {
@@ -27,6 +31,8 @@ public class VideoResponse {
         this.id = id;
         this.title = title;
         this.description = description;
+        this.thumbnailUrl = thumbnailUrl;
+        this.videoUrl = videoUrl;
         this.status = status;
         this.visibility = visibility;
         this.createdAt = createdAt;
@@ -42,6 +48,14 @@ public class VideoResponse {
 
     public String getDescription() {
         return description;
+    }
+
+    public String getThumbnailUrl() {
+        return thumbnailUrl;
+    }
+
+    public String getVideoUrl() {
+        return videoUrl;
     }
 
     public VideoStatus getStatus() {

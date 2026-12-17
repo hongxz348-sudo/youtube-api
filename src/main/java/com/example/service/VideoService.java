@@ -1,74 +1,156 @@
 package com.example.service;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.example.dto.VideoResponse;
 import com.example.dto.VideoUpdateRequest;
+import com.example.dto.VideoUploadRequestDto;
 import com.example.entity.Video;
 import com.example.repository.VideoRepository;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class VideoService {
 
     private final VideoRepository videoRepository;
+    private final VideoStorageService videoStorageService;
 
-    public VideoService(VideoRepository videoRepository) {
+    public VideoService(VideoRepository videoRepository, VideoStorageService videoStorageService) {
         this.videoRepository = videoRepository;
+        this.videoStorageService = videoStorageService;
     }
 
-    public Video createVideo(Video video) {
-        return videoRepository.save(video);
+    public VideoResponse uploadVideo(VideoUploadRequestDto request, MultipartFile videoFile) throws IOException {
+
+        String storageKey = videoStorageService.saveVideo(videoFile);
+
+        Video video = new Video();
+        video.setTitle(request.getTitle());
+        video.setDescription(request.getDescription());
+        video.setVisibility(request.getVisibility());
+        video.setStorageKey(storageKey);
+        video.setFileSizeBytes(videoFile.getSize());
+        video.setContentType(videoFile.getContentType());
+
+        Video savedVideo = videoRepository.save(video);
+
+        return new VideoResponse(
+                savedVideo.getId(),
+                savedVideo.getTitle(),
+                savedVideo.getDescription(),
+                "/api/videos/" + savedVideo.getId() + "/thumbnail",
+                "/api/videos/" + savedVideo.getId() + "/stream",
+                savedVideo.getStatus(),
+                savedVideo.getVisibility(),
+                savedVideo.getCreatedAt());
+
     }
 
-    public List<Video> getVideos() {
-        return videoRepository.findAll();
+    public List<VideoResponse> getVideos() {
+        return videoRepository.findAll()
+                .stream()
+                .map(video -> new VideoResponse(
+                        video.getId(),
+                        video.getTitle(),
+                        video.getDescription(),
+                        "/api/videos/" + video.getId() + "/thumbnail",
+                        "/api/videos/" + video.getId() + "/stream",
+                        video.getStatus(),
+                        video.getVisibility(),
+                        video.getCreatedAt()))
+                .toList();
     }
 
-    public Video getVideo(UUID id) {
-        return videoRepository.findById(id)
+    public VideoResponse getVideo(UUID id) {
+        Video video = videoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Video not founded"));
+
+        return new VideoResponse(
+                video.getId(),
+                video.getTitle(),
+                video.getDescription(),
+                "/api/videos/" + video.getId() + "/thumbnail",
+                "/api/videos/" + video.getId() + "/stream",
+                video.getStatus(),
+                video.getVisibility(),
+                video.getCreatedAt());
     }
 
-    public Video updateVideo(UUID id, VideoUpdateRequest updateVideo) {
-        Video existingVideo = videoRepository.findById(id).orElseThrow(() -> new RuntimeException("Video not founded"));
+    public VideoResponse updateVideo(UUID id, VideoUpdateRequest request) {
 
-        if (updateVideo.getTitle() != null) {
-            existingVideo.setTitle(updateVideo.getTitle());
-        }
-        if (updateVideo.getDescription() != null) {
-            existingVideo.setDescription(updateVideo.getDescription());
-        }
-
-        if(updateVideo.getVisibility() != null) {
-            existingVideo.setVisibility(updateVideo.getVisibility());
-        }
-        return videoRepository.save(existingVideo);
-    }
-
-    public Video replaceVideo(
-            UUID id,
-            String newStorageKey,
-            Long fileSizeBytes,
-            String contentType) {
         Video existingVideo = videoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Video not found"));
+        if (request.getTitle() != null) {
+            existingVideo.setTitle(request.getTitle());
+        }
+        if (request.getDescription() != null) {
+            existingVideo.setDescription(request.getDescription());
+        }
+        if (request.getVisibility() != null) {
+            existingVideo.setVisibility(request.getVisibility());
+        }
 
-        existingVideo.setStorageKey(newStorageKey);
-        existingVideo.setFileSizeBytes(fileSizeBytes);
-        existingVideo.setContentType(contentType);
+        Video updatedVideo = videoRepository.save(existingVideo);
 
-        return videoRepository.save(existingVideo);
+        return new VideoResponse(
+                updatedVideo.getId(),
+                updatedVideo.getTitle(),
+                updatedVideo.getDescription(),
+                "/api/videos/" + updatedVideo.getId() + "/thumbnail",
+                "/api/videos/" + updatedVideo.getId() + "/stream",
+                updatedVideo.getStatus(),
+                updatedVideo.getVisibility(),
+                updatedVideo.getCreatedAt());
     }
 
-    public String deleteVideo(UUID id) {
+    public VideoResponse replaceVideo(UUID id, MultipartFile videoFile) throws IOException {
+
+        Video existingVideo = videoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Video not found"));
+        String oldStorageKey = existingVideo.getStorageKey();
+        String newStorageKey = videoStorageService.saveVideo(videoFile);
+        try {
+            existingVideo.setStorageKey(newStorageKey);
+            existingVideo.setFileSizeBytes(videoFile.getSize());
+            existingVideo.setContentType(videoFile.getContentType());
+
+            Video updatedVideo = videoRepository.save(existingVideo);
+
+            if (oldStorageKey != null && !oldStorageKey.equals(newStorageKey)) {
+                videoStorageService.deleteVideo(newStorageKey);
+            }
+            return new VideoResponse(
+                    updatedVideo.getId(),
+                    updatedVideo.getTitle(),
+                    updatedVideo.getDescription(),
+                    "/api/videos/" + updatedVideo.getId() + "/thumbnail",
+                    "/api/videos/" + updatedVideo.getId() + "/stream",
+                    updatedVideo.getStatus(),
+                    updatedVideo.getVisibility(),
+                    updatedVideo.getCreatedAt());
+        } catch (RuntimeException e) {
+            videoStorageService.deleteVideo(newStorageKey);
+            throw e;
+        }
+    }
+
+    @Transactional
+    public void deleteVideo(UUID id) throws IOException {
         Video existingVideo = videoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Video not found"));
 
         String storageKey = existingVideo.getStorageKey();
+
         videoRepository.delete(existingVideo);
-        return storageKey;
+        videoRepository.flush();
+
+        videoStorageService.deleteVideo(storageKey);
     }
 
 }
