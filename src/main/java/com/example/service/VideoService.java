@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -123,7 +124,7 @@ public class VideoService {
             Video updatedVideo = videoRepository.save(existingVideo);
 
             if (oldStorageKey != null && !oldStorageKey.equals(newStorageKey)) {
-                videoStorageService.deleteVideo(newStorageKey);
+                videoStorageService.deleteVideo(oldStorageKey);
             }
             return new VideoResponse(
                     updatedVideo.getId(),
@@ -152,5 +153,15 @@ public class VideoService {
 
         videoStorageService.deleteVideo(storageKey);
     }
+
+
+    // Video Streaming
+    public Resource streamVideo(UUID id) throws IOException{
+        Video video = videoRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Video not found"));
+
+        return videoStorageService.streamVideo(video.getStorageKey());
+    }
+
 
 }

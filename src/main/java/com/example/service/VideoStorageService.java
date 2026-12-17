@@ -7,6 +7,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
 
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -67,18 +69,36 @@ public class VideoStorageService {
         return filename;
     }
 
-
-    public void deleteVideo(String storageKey) throws IOException{
+    public void deleteVideo(String storageKey) throws IOException {
         if (storageKey == null || storageKey.isBlank()) {
             return;
         }
 
         Path videoPath = videoDirectory.resolve(storageKey).normalize();
 
-        if(!videoPath.startsWith(videoDirectory)) {
+        if (!videoPath.startsWith(videoDirectory)) {
             throw new IllegalArgumentException("Invalid video path");
         }
 
         Files.deleteIfExists(videoPath);
+    }
+
+    public Resource streamVideo(String storageKey) throws IOException {
+        
+        if (storageKey != null && storageKey.isBlank()) {
+            throw new IllegalArgumentException("Storage key is required.");
+        }
+
+        Path videoPath = videoDirectory.resolve(storageKey).normalize();
+
+        if (!videoPath.startsWith(videoDirectory)) {
+            throw new IllegalArgumentException("Invalid video path.");
+        }
+
+        if (!Files.exists(videoPath) || !Files.isRegularFile(videoPath)) {
+            throw new IllegalArgumentException("Video file not found.");
+        }
+
+        return new UrlResource(videoPath.toUri());
     }
 }

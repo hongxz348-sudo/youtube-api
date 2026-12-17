@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -69,5 +70,15 @@ public class VideoController {
     public ResponseEntity<String> deleteVideo(@PathVariable UUID id) throws IOException {
         videoService.deleteVideo(id);
         return ResponseEntity.ok("Video deleted successfully.");
+    }
+
+
+    @GetMapping("/{id}/stream")
+    public ResponseEntity<Resource> streamVideo(@PathVariable UUID id) throws IOException{
+        Resource resource = videoService.streamVideo(id);
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.valueOf("video/mp4"))
+                .body(resource);
     }
 }
