@@ -1,11 +1,13 @@
 package com.example.service;
 
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.example.dto.LoginRequest;
 import com.example.dto.LoginResponse;
 import com.example.dto.RegisterRequest;
+import com.example.dto.UserResponse;
 import com.example.entity.AppUser;
 import com.example.repository.AppUserRepository;
 import com.example.security.JwtService;
@@ -15,11 +17,13 @@ public class AuthService {
     private final AppUserRepository appUserRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final UserResponse userResponse;
 
-    public AuthService(AppUserRepository appUserRepository,PasswordEncoder passwordEncoder,JwtService jwtService){
+    public AuthService(AppUserRepository appUserRepository,PasswordEncoder passwordEncoder,JwtService jwtService , UserResponse userResponse){
         this.appUserRepository = appUserRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.userResponse = userResponse;
     }
 
     public AppUser register(RegisterRequest request){
@@ -40,7 +44,6 @@ public class AuthService {
     }
 
     public LoginResponse login(LoginRequest request){
-
         AppUser user = appUserRepository
                     .findByEmail(request.getEmail())
                     .orElseThrow(() ->
@@ -55,5 +58,18 @@ public class AuthService {
 
         String token = jwtService.generateToken(user.getEmail());
         return new LoginResponse(token);
+    }
+
+    public UserResponse getCurrentUser(Authentication authentication){
+        String email = authentication.getName();
+
+        AppUser user = appUserRepository.findByEmail(email)
+                .orElseThrow(()->new RuntimeException("User not found"));
+
+        return new UserResponse(
+            user.getId(),
+            user.getUsername(),
+            user.getEmail()
+        );
     }
 }
