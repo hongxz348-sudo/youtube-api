@@ -84,8 +84,8 @@ public class VideoStorageService {
     }
 
     public Resource streamVideo(String storageKey) throws IOException {
-        
-        if (storageKey != null && storageKey.isBlank()) {
+
+        if (storageKey == null || storageKey.isBlank()) {
             throw new IllegalArgumentException("Storage key is required.");
         }
 

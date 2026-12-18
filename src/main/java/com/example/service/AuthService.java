@@ -17,18 +17,17 @@ public class AuthService {
     private final AppUserRepository appUserRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
-    private final UserResponse userResponse;
 
-    public AuthService(AppUserRepository appUserRepository,PasswordEncoder passwordEncoder,JwtService jwtService , UserResponse userResponse){
+    public AuthService(AppUserRepository appUserRepository, PasswordEncoder passwordEncoder, JwtService jwtService  ) {
         this.appUserRepository = appUserRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
-        this.userResponse = userResponse;
+
     }
 
-    public AppUser register(RegisterRequest request){
-        
-        if(appUserRepository.existsByEmail(request.getEmail())){
+    public AppUser register(RegisterRequest request) {
+
+        if (appUserRepository.existsByEmail(request.getEmail())) {
             throw new RuntimeException("Email already exists");
         }
 
@@ -43,16 +42,15 @@ public class AuthService {
         return appUserRepository.save(user);
     }
 
-    public LoginResponse login(LoginRequest request){
+    public LoginResponse login(LoginRequest request) {
         AppUser user = appUserRepository
-                    .findByEmail(request.getEmail())
-                    .orElseThrow(() ->
-                        new RuntimeException("Invalid email or password"));
-    
-        boolean passwordMatches =  passwordEncoder.matches(
-            request.getPassword(), user.getHashedPassword());
+                .findByEmail(request.getEmail())
+                .orElseThrow(() -> new RuntimeException("Invalid email or password"));
 
-        if(!passwordMatches){
+        boolean passwordMatches = passwordEncoder.matches(
+                request.getPassword(), user.getHashedPassword());
+
+        if (!passwordMatches) {
             throw new RuntimeException("Invalid email or password");
         }
 
@@ -60,16 +58,15 @@ public class AuthService {
         return new LoginResponse(token);
     }
 
-    public UserResponse getCurrentUser(Authentication authentication){
+    public UserResponse getCurrentUser(Authentication authentication) {
         String email = authentication.getName();
 
         AppUser user = appUserRepository.findByEmail(email)
-                .orElseThrow(()->new RuntimeException("User not found"));
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
         return new UserResponse(
-            user.getId(),
-            user.getUsername(),
-            user.getEmail()
-        );
+                user.getId(),
+                user.getUsername(),
+                user.getEmail());
     }
 }

@@ -137,7 +137,7 @@ public class Video {
         return visibility;
     }
 
-    public AppUser getUploaderId() {
+    public AppUser getUploader() {
         return uploader;
     }
 
