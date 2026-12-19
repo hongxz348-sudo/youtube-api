@@ -28,38 +28,39 @@ public class VideoController {
         this.videoService = videoService;
     }
 
-
     // Upload video endpoint
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<VideoResponse> uploadVideo(
             @RequestPart("video") MultipartFile videoFile,
-            @RequestPart(value = "thumbnail",required = false) MultipartFile thumbnail,
+            @RequestPart(value = "thumbnail", required = false) MultipartFile thumbnail,
             @RequestPart("data") VideoUploadRequestDto request,
             Authentication authentication) throws IOException {
 
         VideoResponse response = videoService.uploadVideo(request, videoFile, thumbnail, authentication);
-        
+
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     // Get all videos endpoint
     @GetMapping
-    public ResponseEntity<List<VideoResponse>> getVideos() {
-        return ResponseEntity.ok(videoService.getVideos());
+    public ResponseEntity<List<VideoResponse>> getVideos(Authentication authentication) {
+        return ResponseEntity.ok(videoService.getVideos(authentication));
     }
 
     // Get video one endpoint
     @GetMapping("{id}")
-    public ResponseEntity<VideoResponse> getVideo(@PathVariable UUID id) {
-        return ResponseEntity.ok(videoService.getVideo(id));
+    public ResponseEntity<VideoResponse> getVideo(@PathVariable UUID id,Authentication authentication) {
+        return ResponseEntity.ok(videoService.getVideo(id,authentication));
     }
 
     // Update video infomation endpoint
     @PutMapping("{id}")
     public ResponseEntity<VideoResponse> updateVideo(
             @PathVariable UUID id,
-            @RequestBody VideoUpdateRequest request) {
-        return ResponseEntity.ok(videoService.updateVideo(id, request));
+            @RequestBody VideoUpdateRequest request,
+            Authentication authentication
+        ) {
+        return ResponseEntity.ok(videoService.updateVideo(id, request,authentication));
     }
 
     // Update file endpoint
@@ -83,8 +84,28 @@ public class VideoController {
     public ResponseEntity<Resource> streamVideo(@PathVariable UUID id) throws IOException {
         Resource resource = videoService.streamVideo(id);
 
+        String contentType = videoService.getVideoContentType(id);
+        MediaType mediaType = contentType != null
+                ? MediaType.parseMediaType(contentType)
+                : MediaType.APPLICATION_OCTET_STREAM;
+
         return ResponseEntity.ok()
-                .contentType(MediaType.valueOf("video/mp4"))
+                .header("Accept-Ranges", "bytes")
+                .contentType(mediaType)
                 .body(resource);
     }
+
+    // Loading thumbnail
+    @GetMapping("/{id}/thumbnail")
+    public ResponseEntity<Resource> loadThumbnail(
+            @PathVariable UUID id) throws IOException {
+
+        Resource thumbnail = videoService.loadThumbnail(id);
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_JPEG)
+                .body(thumbnail);
+    }
+
+
 }

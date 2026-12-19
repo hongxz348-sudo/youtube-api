@@ -21,64 +21,71 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+        private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
-        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-    }
+        public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+                this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        }
 
+        // Cors Config
+        @Bean
+        public CorsConfigurationSource corsConfigurationSource() {
 
-    //Cors Config
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+                CorsConfiguration configuration = new CorsConfiguration();
 
-        CorsConfiguration configuration = new CorsConfiguration();
+                configuration.setAllowedOrigins(
+                                List.of("http://localhost:5173"));
 
-        configuration.setAllowedOrigins(
-                List.of("http://localhost:5173"));
+                configuration.setAllowedMethods(
+                                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
 
-        configuration.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                configuration.setAllowedHeaders(
+                                List.of("Authorization", "Content-Type"));
 
-        configuration.setAllowedHeaders(
-                List.of("Authorization", "Content-Type"));
+                configuration.setAllowCredentials(true);
 
-        configuration.setAllowCredentials(true);
+                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+                source.registerCorsConfiguration("/**", configuration);
 
-        source.registerCorsConfiguration("/**", configuration);
+                return source;
+        }
 
-        return source;
-    }
+        // JWT Filter
+        @Bean
+        public SecurityFilterChain securityFilterChain(HttpSecurity http)
+                        throws Exception {
 
+                http
+                                .cors(Customizer.withDefaults())
 
-    //JWT Filter
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
-            throws Exception {
+                                .csrf(csrf -> csrf.disable())
 
-        http
-                .cors(Customizer.withDefaults())
+                                .authorizeHttpRequests(auth -> auth
 
-                .csrf(csrf -> csrf.disable())
+                                                .requestMatchers("/api/auth/**")
+                                                .permitAll()
 
-                .authorizeHttpRequests(auth -> auth
-                        
-                        .requestMatchers("/api/auth/**")
-                        .permitAll()
-                        .requestMatchers(HttpMethod.GET,"/api/videos")
-                        .permitAll()
+                                                .requestMatchers(HttpMethod.GET, "/api/videos")
+                                                .permitAll()
 
-                        .anyRequest().authenticated())
+                                                .requestMatchers(HttpMethod.GET,"/api/videos/*/thumbnail")
+                                                .permitAll()
 
-                .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                                                .requestMatchers(HttpMethod.GET,"/api/videos/*/stream")
+                                                .permitAll()
+                                                
+                                                .requestMatchers(HttpMethod.GET, "/api/users/*/profile")
+                                                .permitAll()
 
-                .addFilterBefore(
-                        jwtAuthenticationFilter,
-                        UsernamePasswordAuthenticationFilter.class);
+                                                .anyRequest().authenticated())
+                                .sessionManagement(session -> session
+                                                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-        return http.build();
-    }
+                                .addFilterBefore(
+                                                jwtAuthenticationFilter,
+                                                UsernamePasswordAuthenticationFilter.class);
+
+                return http.build();
+        }
 }

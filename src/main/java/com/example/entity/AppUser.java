@@ -22,6 +22,8 @@ public class AppUser {
     @Column(nullable = false,length = 255)
     private String hashedPassword;
 
+    private String profileKey;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -41,6 +43,9 @@ public class AppUser {
     public void setEmail(String email) {
         this.email = email;
     }
+    public void setProfileKey(String profileKey) {
+        this.profileKey = profileKey;
+    }
     public void setHashedPassword(String hashedPassword) {
         this.hashedPassword = hashedPassword;
     }
@@ -52,6 +57,9 @@ public class AppUser {
     }
     public String getUsername() {
         return username;
+    }
+    public String getProfileKey() {
+        return profileKey;
     }
     public String getEmail() {
         return email;

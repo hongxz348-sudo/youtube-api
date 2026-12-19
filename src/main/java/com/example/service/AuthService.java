@@ -18,11 +18,10 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    public AuthService(AppUserRepository appUserRepository, PasswordEncoder passwordEncoder, JwtService jwtService  ) {
+    public AuthService(AppUserRepository appUserRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
         this.appUserRepository = appUserRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
-
     }
 
     public AppUser register(RegisterRequest request) {
@@ -64,9 +63,14 @@ public class AuthService {
         AppUser user = appUserRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
+        String profileUrl = user.getId() != null
+                ? "/users/" + user.getId() + "/profile"
+                : null;
+
         return new UserResponse(
                 user.getId(),
                 user.getUsername(),
-                user.getEmail());
+                user.getEmail(),
+                profileUrl);
     }
 }
