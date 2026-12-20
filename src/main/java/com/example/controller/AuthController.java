@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import com.example.dto.LoginRequest;
 import com.example.dto.LoginResponse;
 import com.example.dto.RegisterRequest;
-import com.example.dto.UserResponse;
+import com.example.dto.UserResponseDto;
 import com.example.service.AuthService;
 
 import jakarta.validation.Valid;
@@ -35,8 +35,8 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<UserResponse> getCurrentUser(Authentication authentication) {
-        UserResponse user = authService.getCurrentUser(authentication);
+    public ResponseEntity<UserResponseDto> getCurrentUser(Authentication authentication) {
+        UserResponseDto user = authService.getCurrentUser(authentication);
         return ResponseEntity.ok(user);
     }
 }

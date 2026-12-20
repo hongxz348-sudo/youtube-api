@@ -14,8 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.example.dto.VideoResponse;
-import com.example.dto.VideoUpdateRequest;
-import com.example.dto.VideoUploadRequestDto;
+import com.example.dto.VideoRequestDto;
 import com.example.service.VideoService;
 
 @RestController
@@ -33,7 +32,7 @@ public class VideoController {
     public ResponseEntity<VideoResponse> uploadVideo(
             @RequestPart("video") MultipartFile videoFile,
             @RequestPart(value = "thumbnail", required = false) MultipartFile thumbnail,
-            @RequestPart("data") VideoUploadRequestDto request,
+            @RequestPart("data") VideoRequestDto request,
             Authentication authentication) throws IOException {
 
         VideoResponse response = videoService.uploadVideo(request, videoFile, thumbnail, authentication);
@@ -43,40 +42,13 @@ public class VideoController {
 
     // Get all videos endpoint
     @GetMapping
-    public ResponseEntity<List<VideoResponse>> getVideos(Authentication authentication) {
-        return ResponseEntity.ok(videoService.getVideos(authentication));
+    public ResponseEntity<List<VideoResponse>> getVideos() {
+        return ResponseEntity.ok(videoService.getVideos());
     }
 
-    // Get video one endpoint
     @GetMapping("{id}")
-    public ResponseEntity<VideoResponse> getVideo(@PathVariable UUID id,Authentication authentication) {
-        return ResponseEntity.ok(videoService.getVideo(id,authentication));
-    }
-
-    // Update video infomation endpoint
-    @PutMapping("{id}")
-    public ResponseEntity<VideoResponse> updateVideo(
-            @PathVariable UUID id,
-            @RequestBody VideoUpdateRequest request,
-            Authentication authentication
-        ) {
-        return ResponseEntity.ok(videoService.updateVideo(id, request,authentication));
-    }
-
-    // Update file endpoint
-    @PutMapping(value = "/{id}/file", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<VideoResponse> replaceVideo(
-            @PathVariable UUID id,
-            @RequestParam("video") MultipartFile videoFile) throws IOException {
-
-        return ResponseEntity.ok(videoService.replaceVideo(id, videoFile));
-    }
-
-    // Delete endpoint
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteVideo(@PathVariable UUID id) throws IOException {
-        videoService.deleteVideo(id);
-        return ResponseEntity.ok("Video deleted successfully.");
+    public ResponseEntity<VideoResponse> getVideo(@PathVariable UUID id) {
+        return ResponseEntity.ok(videoService.getVideo(id));
     }
 
     // Streaming endpoint
@@ -95,7 +67,7 @@ public class VideoController {
                 .body(resource);
     }
 
-    // Loading thumbnail
+    // Load thumbnail
     @GetMapping("/{id}/thumbnail")
     public ResponseEntity<Resource> loadThumbnail(
             @PathVariable UUID id) throws IOException {
@@ -106,6 +78,5 @@ public class VideoController {
                 .contentType(MediaType.IMAGE_JPEG)
                 .body(thumbnail);
     }
-
 
 }

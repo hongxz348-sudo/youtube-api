@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 import com.example.dto.LoginRequest;
 import com.example.dto.LoginResponse;
 import com.example.dto.RegisterRequest;
-import com.example.dto.UserResponse;
+import com.example.dto.UserResponseDto;
 import com.example.entity.AppUser;
 import com.example.repository.AppUserRepository;
 import com.example.security.JwtService;
@@ -57,7 +57,7 @@ public class AuthService {
         return new LoginResponse(token);
     }
 
-    public UserResponse getCurrentUser(Authentication authentication) {
+    public UserResponseDto getCurrentUser(Authentication authentication) {
         String email = authentication.getName();
 
         AppUser user = appUserRepository.findByEmail(email)
@@ -67,7 +67,7 @@ public class AuthService {
                 ? "/users/" + user.getId() + "/profile"
                 : null;
 
-        return new UserResponse(
+        return new UserResponseDto(
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),

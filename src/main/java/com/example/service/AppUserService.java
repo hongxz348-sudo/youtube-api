@@ -12,7 +12,8 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import com.example.dto.UpdateUserResponseDto;
+import com.example.dto.UserRequestDto;
+import com.example.dto.UserResponseDto;
 import com.example.entity.AppUser;
 import com.example.repository.AppUserRepository;
 
@@ -28,8 +29,7 @@ public class AppUserService {
         } catch (IOException | RuntimeException ex) {
             Logger.getLogger(getClass().getName()).log(
                     Level.WARNING,
-                    "Failed to delete profile image: " + profileKey,
-                    ex);
+                    "Failed to delete profile image: " + profileKey,ex);
         }
     }
 
@@ -42,12 +42,14 @@ public class AppUserService {
         return appUserRepository.save(userInformation);
     }
 
+    
     @Transactional(rollbackFor = IOException.class)
-    public UpdateUserResponseDto updateUser(
-            UpdateUserResponseDto request,
-            MultipartFile profileFile,
-            Authentication authentication)
-            throws IOException {
+    public UserResponseDto updateUser(
+        UserRequestDto request,
+        MultipartFile profileFile,
+        Authentication authentication
+    ) throws IOException {
+
         AppUser existingUser = appUserRepository.findByEmail(authentication.getName())
                 .orElseThrow(() -> new RuntimeException("User not founded"));
 
@@ -97,15 +99,16 @@ public class AppUserService {
                         });
             }
 
-            String profileUrl = updateUser.getProfileKey() != null
-                    ? "/users/" + updateUser.getProfileKey() + "/profile"
+            String profileUrl = updateUser.getId() != null
+                    ? "/users/" + updateUser.getId() + "/profile"
                     : null;
 
-            return new UpdateUserResponseDto(
+            return new UserResponseDto(
                     updateUser.getId(),
                     updateUser.getUsername(),
                     updateUser.getEmail(),
-                    profileUrl);
+                    profileUrl
+                );
 
         } catch (IOException | RuntimeException ex) {
             if (newProfileKey != null) {

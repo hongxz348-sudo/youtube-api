@@ -21,7 +21,7 @@ public class AppUser {
 
     @Column(nullable = false,length = 255)
     private String hashedPassword;
-
+    
     private String profileKey;
 
     @Column(nullable = false, updatable = false)

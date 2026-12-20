@@ -1,11 +1,9 @@
 package com.example.repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.example.entity.Video;
@@ -18,5 +16,11 @@ public interface VideoRepository extends JpaRepository<Video, UUID> {
             VideoVisibility visibility,
             VideoStatus status);
 
+    List<Video> findByUploader_Email(String email);
 
+    Optional<Video> findByIdAndVisibilityAndStatus(
+            UUID id,
+            VideoVisibility visibility,
+            VideoStatus status
+        );
 }

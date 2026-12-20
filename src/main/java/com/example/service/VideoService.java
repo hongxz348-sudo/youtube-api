@@ -9,13 +9,13 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.example.dto.VideoRequestDto;
 import com.example.dto.VideoResponse;
-import com.example.dto.VideoUpdateRequest;
-import com.example.dto.VideoUploadRequestDto;
 import com.example.entity.AppUser;
 import com.example.entity.Video;
 import com.example.entity.VideoStatus;
 import com.example.entity.VideoVisibility;
+import com.example.mapper.VideoMapper;
 import com.example.repository.AppUserRepository;
 import com.example.repository.VideoRepository;
 
@@ -28,15 +28,21 @@ public class VideoService {
     private final VideoStorageService videoStorageService;
     private final AppUserRepository appUserRepository;
     private final ThumbnailStorageService thumbnailStorageService;
+    private final VideoMapper videoMapper;
 
-    public VideoService(VideoRepository videoRepository, VideoStorageService videoStorageService,
-            AppUserRepository appUserRepository, ThumbnailStorageService thumbnailStorageService) {
+    public VideoService(
+        VideoRepository videoRepository,
+        VideoStorageService videoStorageService,
+        AppUserRepository appUserRepository,
+        ThumbnailStorageService thumbnailStorageService,
+        VideoMapper videoMapper
+    ) {
         this.videoRepository = videoRepository;
         this.videoStorageService = videoStorageService;
         this.appUserRepository = appUserRepository;
         this.thumbnailStorageService = thumbnailStorageService;
-
-    }
+        this.videoMapper = videoMapper;
+    };
 
     // For get Content type for support the HTML tag
     public String getVideoContentType(UUID id) {
@@ -45,16 +51,11 @@ public class VideoService {
         return video.getContentType();
     }
 
-    private String getUploaderProfileUrl(AppUser uploader) {
-        return uploader.getProfileKey() != null
-                ? "/users/" + uploader.getId() + "/profile"
-                : null;
-    }
 
     // Upload video
     @Transactional(rollbackOn = IOException.class)
     public VideoResponse uploadVideo(
-            VideoUploadRequestDto request,
+            VideoRequestDto request,
             MultipartFile videoFile,
             MultipartFile thumbnail,
             Authentication authentication) throws IOException {
@@ -87,24 +88,9 @@ public class VideoService {
 
             Video savedVideo = videoRepository.save(video);
 
-            String profileUrl = uploader.getProfileKey() != null
-                    ? "/users/" + uploader.getId() + "/profile"
-                    : null;
-
-            return new VideoResponse(
-                    savedVideo.getId(),
-                    savedVideo.getTitle(),
-                    savedVideo.getDescription(),
-                    "/api/videos/" + savedVideo.getId() + "/thumbnail",
-                    "/api/videos/" + savedVideo.getId() + "/stream",
-                    savedVideo.getStatus(),
-                    savedVideo.getVisibility(),
-                    savedVideo.getCreatedAt(),
-                    savedVideo.getUploader().getUsername(),
-                    profileUrl);
+            return videoMapper.toResponse(savedVideo);
 
         } catch (IOException | RuntimeException ex) {
-
             if (storageKey != null) {
                 try {
                     videoStorageService.deleteVideo(storageKey);
@@ -126,141 +112,30 @@ public class VideoService {
     }
 
     // Get all videos
-    public List<VideoResponse> getVideos(Authentication authentication) {
+    public List<VideoResponse> getVideos() {
 
         return videoRepository.findByVisibilityAndStatus(
                 VideoVisibility.PUBLIC,
                 VideoStatus.READY)
                 .stream()
                 .map(video -> {
-                    AppUser uploader = video.getUploader();
-
-                    return new VideoResponse(
-                            video.getId(),
-                            video.getTitle(),
-                            video.getDescription(),
-                            "/videos/" + video.getId() + "/thumbnail",
-                            "/videos/" + video.getId() + "/stream",
-                            video.getStatus(),
-                            video.getVisibility(),
-                            video.getCreatedAt(),
-                            uploader.getUsername(),
-                            getUploaderProfileUrl(uploader));
+                    return videoMapper.toResponse(video);
                 })
                 .toList();
     }
 
     // Get one video
-    public VideoResponse getVideo(UUID id, Authentication authentication) {
-
-        Video video = videoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Video not found"));
-
-        AppUser uploader = video.getUploader();
-
-        return new VideoResponse(
-                video.getId(),
-                video.getTitle(),
-                video.getDescription(),
-                "/videos/" + video.getId() + "/thumbnail",
-                "/videos/" + video.getId() + "/stream",
-                video.getStatus(),
-                video.getVisibility(),
-                video.getCreatedAt(),
-                uploader.getUsername(),
-                getUploaderProfileUrl(uploader));
-    }
-
-    // Update video Information
-    public VideoResponse updateVideo(UUID id, VideoUpdateRequest request, Authentication authentication) {
-
-        String email = authentication.getName();
-
-        AppUser uploader = appUserRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not founded"));
-
-        String profileUrl = uploader.getProfileKey() != null
-                ? "/users/" + uploader.getId() + "/profile"
-                : null;
-
-        Video existingVideo = videoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Video not found"));
-        if (request.getTitle() != null) {
-            existingVideo.setTitle(request.getTitle());
-        }
-        if (request.getDescription() != null) {
-            existingVideo.setDescription(request.getDescription());
-        }
-        if (request.getVisibility() != null) {
-            existingVideo.setVisibility(request.getVisibility());
-        }
-
-        Video updatedVideo = videoRepository.save(existingVideo);
-
-        AppUser uploaderId = updatedVideo.getUploader();
-
-        return new VideoResponse(
-                updatedVideo.getId(),
-                updatedVideo.getTitle(),
-                updatedVideo.getDescription(),
-                "/videos/" + updatedVideo.getId() + "/thumbnail",
-                "/videos/" + updatedVideo.getId() + "/stream",
-                updatedVideo.getStatus(),
-                updatedVideo.getVisibility(),
-                updatedVideo.getCreatedAt(),
-                uploader.getUsername(),
-                getUploaderProfileUrl(uploaderId));
-    }
-
-    // Update video file
-    public VideoResponse replaceVideo(UUID id, MultipartFile videoFile) throws IOException {
-
-        Video existingVideo = videoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Video not found"));
-        String oldStorageKey = existingVideo.getStorageKey();
-        String newStorageKey = videoStorageService.saveVideo(videoFile);
-        try {
-            existingVideo.setStorageKey(newStorageKey);
-            existingVideo.setFileSizeBytes(videoFile.getSize());
-            existingVideo.setContentType(videoFile.getContentType());
-
-            Video updatedVideo = videoRepository.save(existingVideo);
-
-            if (oldStorageKey != null && !oldStorageKey.equals(newStorageKey)) {
-                videoStorageService.deleteVideo(oldStorageKey);
-            }
-
-            AppUser uploader = updatedVideo.getUploader();
-
-            return new VideoResponse(
-                    updatedVideo.getId(),
-                    updatedVideo.getTitle(),
-                    updatedVideo.getDescription(),
-                    "/api/videos/" + updatedVideo.getId() + "/thumbnail",
-                    "/api/videos/" + updatedVideo.getId() + "/stream",
-                    updatedVideo.getStatus(),
-                    updatedVideo.getVisibility(),
-                    updatedVideo.getCreatedAt(),
-                    updatedVideo.getUploader().getUsername(),
-                    getUploaderProfileUrl(uploader));
-        } catch (RuntimeException e) {
-            videoStorageService.deleteVideo(newStorageKey);
-            throw e;
-        }
-    }
-
-    // Delete video
-    @Transactional
-    public void deleteVideo(UUID id) throws IOException {
-        Video existingVideo = videoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Video not found"));
-
-        String storageKey = existingVideo.getStorageKey();
-
-        videoRepository.delete(existingVideo);
-        videoRepository.flush();
-
-        videoStorageService.deleteVideo(storageKey);
+    public VideoResponse getVideo(UUID videoId) {
+        Video video = videoRepository
+            .findByIdAndVisibilityAndStatus(
+                    videoId,
+                    VideoVisibility.PUBLIC,
+                    VideoStatus.READY
+            )
+            .orElseThrow(() ->
+                    new RuntimeException("Video not found")
+            );
+        return videoMapper.toResponse(video);
     }
 
     // Video Streaming

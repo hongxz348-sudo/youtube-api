@@ -1,14 +1,27 @@
+
 package com.example.dto;
 
 import com.example.entity.VideoVisibility;
 
-public class VideoUpdateRequest {
+public class VideoRequestDto{
 
     private String title;
     private String description;
     private VideoVisibility visibility;
 
-    // Getters
+    public VideoRequestDto() {
+    }
+
+    public VideoRequestDto(
+            String title,
+            String description,
+            VideoVisibility visibility
+    ) {
+        this.title = title;
+        this.description = description;
+        this.visibility = visibility;
+    }
+
     public String getTitle() {
         return title;
     }
@@ -21,7 +34,6 @@ public class VideoUpdateRequest {
         return visibility;
     }
 
-    // Setters
     public void setTitle(String title) {
         this.title = title;
     }

@@ -1,0 +1,72 @@
+
+package com.example.dashboard.video.dto;
+
+import java.time.Instant;
+import java.util.UUID;
+
+import com.example.entity.VideoStatus;
+import com.example.entity.VideoVisibility;
+
+public class DashboardVideoResponseDto {
+
+    private UUID id;
+    private String title;
+    private String description;
+    private String thumbnailUrl;
+    private String videoUrl;
+    private VideoStatus status;
+    private VideoVisibility visibility;
+    private Instant createdAt;
+
+    public DashboardVideoResponseDto(
+            UUID id,
+            String title,
+            String description,
+            String thumbnailUrl,
+            String videoUrl,
+            VideoStatus status,
+            VideoVisibility visibility,
+            Instant createdAt) {
+
+        this.id = id;
+        this.title = title;
+        this.description = description;
+        this.thumbnailUrl = thumbnailUrl;
+        this.videoUrl = videoUrl;
+        this.status = status;
+        this.visibility = visibility;
+        this.createdAt = createdAt;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public String getThumbnailUrl() {
+        return thumbnailUrl;
+    }
+
+    public String getVideoUrl() {
+        return videoUrl;
+    }
+    
+    public VideoStatus getStatus() {
+        return status;
+    }
+
+    public VideoVisibility getVisibility() {
+        return visibility;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+}
