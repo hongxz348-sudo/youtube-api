@@ -1,9 +1,9 @@
-package com.example.dashboard.video;
+package com.example.dashboard.controllers;
 
 import java.io.IOException;
-import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -12,12 +12,16 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.example.dashboard.video.dto.DashboardVideoResponseDto;
+import com.example.dashboard.dto.DashboardVideoResponseDto;
+import com.example.dashboard.services.DashboardVideoService;
 import com.example.dto.VideoRequestDto;
+import com.example.entity.VideoStatus;
+import com.example.entity.VideoVisibility;
 
 @RestController
 @RequestMapping("/api/dashboard/videos")
@@ -29,9 +33,26 @@ public class DashboardVideoController {
         this.dashboardVideoService = dashboardVideoService;
     }
 
+
     @GetMapping
-    public ResponseEntity<List<DashboardVideoResponseDto>> getMyVideos(Authentication authentication) {
-        return ResponseEntity.ok(dashboardVideoService.getMyVideos(authentication));
+    public ResponseEntity<Page<DashboardVideoResponseDto>> getMyVideos(
+            Authentication authentication,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) VideoVisibility visibility,
+            @RequestParam(required = false) VideoStatus status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+        ){
+        
+            return ResponseEntity.ok(dashboardVideoService.getMyVideos(
+                    authentication,
+                    keyword,
+                    visibility,
+                    status,
+                    page,
+                    size
+                )
+            );
     }
 
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -56,4 +77,8 @@ public class DashboardVideoController {
         dashboardVideoService.deleteVideo(id, authentication);
         return ResponseEntity.noContent().build();
     }
+
+
+
+
 }

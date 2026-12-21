@@ -3,12 +3,18 @@ package com.example.repository;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import com.example.entity.Video;
 import com.example.entity.VideoStatus;
 import com.example.entity.VideoVisibility;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 @Repository
 public interface VideoRepository extends JpaRepository<Video, UUID> {
@@ -21,6 +27,53 @@ public interface VideoRepository extends JpaRepository<Video, UUID> {
     Optional<Video> findByIdAndVisibilityAndStatus(
             UUID id,
             VideoVisibility visibility,
-            VideoStatus status
+            VideoStatus status);
+
+    // Video public Filter
+    @Query("""
+                SELECT v FROM Video v
+                    WHERE v.visibility = :visibility
+                    AND v.status = :status
+                    AND (
+                        :keyword IS NULL
+                        OR LOWER(v.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                        OR LOWER(COALESCE(v.description, ''))
+                            LIKE LOWER(CONCAT('%', :keyword, '%'))
+                    )
+                    ORDER BY v.createdAt DESC
+            """)
+    Page<Video> searchVideos(
+            @Param("keyword") String keyword,
+            @Param("visibility") VideoVisibility visibility,
+            @Param("status") VideoStatus status,
+            Pageable pageable);
+
+    // Video Dashboard Filter
+
+    @Query("""
+            SELECT v FROM Video v
+            WHERE v.uploader.email = :email
+            AND (
+                :keyword IS NULL
+                OR LOWER(v.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                OR LOWER(COALESCE(v.description, '')) LIKE LOWER(CONCAT('%', :keyword, '%'))
+            )
+            AND (:visibility IS NULL OR v.visibility = :visibility)
+            AND (:status IS NULL OR v.status = :status)
+        """)
+    Page<Video> findDashboardVideos(
+            @Param("email") String email,
+            @Param("keyword") String keyword,
+            @Param("visibility") VideoVisibility visibility,
+            @Param("status") VideoStatus status,
+            Pageable pageable
         );
+
+    // Dashboard Overview data filter
+    long countByUploader_Email(String email);
+    long countByUploader_EmailAndVisibility(
+        String email,
+        VideoVisibility visibility
+    );
+    
 }

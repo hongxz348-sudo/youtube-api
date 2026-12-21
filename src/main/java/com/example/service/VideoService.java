@@ -4,6 +4,10 @@ import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.core.io.Resource;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -31,12 +35,11 @@ public class VideoService {
     private final VideoMapper videoMapper;
 
     public VideoService(
-        VideoRepository videoRepository,
-        VideoStorageService videoStorageService,
-        AppUserRepository appUserRepository,
-        ThumbnailStorageService thumbnailStorageService,
-        VideoMapper videoMapper
-    ) {
+            VideoRepository videoRepository,
+            VideoStorageService videoStorageService,
+            AppUserRepository appUserRepository,
+            ThumbnailStorageService thumbnailStorageService,
+            VideoMapper videoMapper) {
         this.videoRepository = videoRepository;
         this.videoStorageService = videoStorageService;
         this.appUserRepository = appUserRepository;
@@ -50,7 +53,6 @@ public class VideoService {
                 .orElseThrow(() -> new RuntimeException("Video not found"));
         return video.getContentType();
     }
-
 
     // Upload video
     @Transactional(rollbackOn = IOException.class)
@@ -127,15 +129,39 @@ public class VideoService {
     // Get one video
     public VideoResponse getVideo(UUID videoId) {
         Video video = videoRepository
-            .findByIdAndVisibilityAndStatus(
-                    videoId,
-                    VideoVisibility.PUBLIC,
-                    VideoStatus.READY
-            )
-            .orElseThrow(() ->
-                    new RuntimeException("Video not found")
-            );
+                .findByIdAndVisibilityAndStatus(
+                        videoId,
+                        VideoVisibility.PUBLIC,
+                        VideoStatus.READY)
+                .orElseThrow(() -> new RuntimeException("Video not found"));
         return videoMapper.toResponse(video);
+    }
+
+    // Search and Pagination
+    public Page<VideoResponse> searchVideos(
+            String keyword,
+            int page,
+            int size) {
+
+        if (page < 0) {
+            throw new IllegalArgumentException("Page must be greater than or equal to 0");
+        }
+
+        if (size < 1 || size > 50) {
+            throw new IllegalArgumentException("Size must be between 1 and 50");
+        }
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        String searchKeyword = (keyword == null || keyword.isBlank())
+                ? null
+                : keyword.trim();
+
+        return videoRepository.searchVideos(
+                searchKeyword,
+                VideoVisibility.PUBLIC,
+                VideoStatus.READY,
+                pageable).map(videoMapper::toResponse);
     }
 
     // Video Streaming

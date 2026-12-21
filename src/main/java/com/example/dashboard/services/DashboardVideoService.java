@@ -1,9 +1,13 @@
-package com.example.dashboard.video;
+package com.example.dashboard.services;
 
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,11 +15,13 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.example.dashboard.video.dto.DashboardVideoResponseDto;
-import com.example.dashboard.video.mapper.DashboardVideoMapper;
+import com.example.dashboard.dto.DashboardVideoResponseDto;
+import com.example.dashboard.mapper.DashboardVideoMapper;
 import com.example.dto.VideoRequestDto;
 import com.example.entity.AppUser;
 import com.example.entity.Video;
+import com.example.entity.VideoStatus;
+import com.example.entity.VideoVisibility;
 import com.example.repository.AppUserRepository;
 import com.example.repository.VideoRepository;
 import com.example.service.ThumbnailStorageService;
@@ -30,11 +36,12 @@ public class DashboardVideoService {
     private final DashboardVideoMapper dashboardVideoMapper;
 
     public DashboardVideoService(
-            VideoRepository videoRepository,
-            AppUserRepository appUserRepository,
-            VideoStorageService videoStorageService,
-            ThumbnailStorageService thumbnailStorageService,
-            DashboardVideoMapper dashboardVideoMapper) {
+        VideoRepository videoRepository,
+        AppUserRepository appUserRepository,
+        VideoStorageService videoStorageService,
+        ThumbnailStorageService thumbnailStorageService,
+        DashboardVideoMapper dashboardVideoMapper
+    ) {
         this.videoRepository = videoRepository;
         this.appUserRepository = appUserRepository;
         this.videoStorageService = videoStorageService;
@@ -42,16 +49,39 @@ public class DashboardVideoService {
         this.dashboardVideoMapper = dashboardVideoMapper;
     }
 
-    public List<DashboardVideoResponseDto> getMyVideos(Authentication authentication) {
+    // Listing all my videos
+    public Page<DashboardVideoResponseDto> getMyVideos(
+            Authentication authentication,
+            String keyword,
+            VideoVisibility visibility,
+            VideoStatus status,
+            int page,
+            int size
+        ) {
         String email = authentication.getName();
-        List<Video> videos = videoRepository.findByUploader_Email(email);
 
-        return videos.stream()
-                .map(video -> dashboardVideoMapper.toResponse(video))
-                .toList();
+        if (page < 0) {
+            throw new IllegalArgumentException("Page must not be negative");
+        }
+
+        if (size < 1 || size > 50) {
+            throw new IllegalArgumentException("Size must be between 1 and 50");
+        }
+
+        String searchKeyword = (keyword == null || keyword.isBlank()) ? null : keyword.trim();
+
+        Pageable pageable = PageRequest.of(page, size ,Sort.by("createdAt").descending());
+
+        return videoRepository.findDashboardVideos(
+            email,
+            searchKeyword,
+            visibility,
+            status,
+            pageable
+        ).map(dashboardVideoMapper::toResponse);
     }
-    
 
+    // Update videos
     @Transactional(rollbackFor = IOException.class)
     public DashboardVideoResponseDto updateVideo(
             UUID videoId,
@@ -187,27 +217,27 @@ public class DashboardVideoService {
 
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
 
-                    @Override
-                    public void afterCompletion(int status) {
+            @Override
+            public void afterCompletion(int status) {
 
-                        if (status == TransactionSynchronization.STATUS_COMMITTED) {
-                            try {
+                if (status == TransactionSynchronization.STATUS_COMMITTED) {
+                    try {
 
-                                //The video don't checking because it required field
-                                videoStorageService.deleteVideo(storageKey);
+                        // The video don't checking because it required field
+                        videoStorageService.deleteVideo(storageKey);
 
-                                //It's optional field
-                                if (thumbnailKey != null && !thumbnailKey.isBlank()) {
-                                    thumbnailStorageService.deleteThumnail(thumbnailKey);
-                                }
-
-                            } catch (IOException exception) {
-                                // Log this error and arrange cleanup/retry.
-                                exception.printStackTrace();
-                            }
+                        // It's optional field
+                        if (thumbnailKey != null && !thumbnailKey.isBlank()) {
+                            thumbnailStorageService.deleteThumnail(thumbnailKey);
                         }
+
+                    } catch (IOException exception) {
+                        // Log this error and arrange cleanup/retry.
+                        exception.printStackTrace();
                     }
                 }
-        );
+            }
+        });
     }
+
 }

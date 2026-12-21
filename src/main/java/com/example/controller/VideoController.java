@@ -2,10 +2,11 @@
 package com.example.controller;
 
 import java.io.IOException;
-import java.util.List;
+// import java.util.List;
 import java.util.UUID;
 
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -41,14 +42,25 @@ public class VideoController {
     }
 
     // Get all videos endpoint
-    @GetMapping
-    public ResponseEntity<List<VideoResponse>> getVideos() {
-        return ResponseEntity.ok(videoService.getVideos());
-    }
+    // @GetMapping
+    // public ResponseEntity<List<VideoResponse>> getVideos() {
+    //     return ResponseEntity.ok(videoService.getVideos());
+    // }
 
+    // Get one video endpoint
     @GetMapping("{id}")
     public ResponseEntity<VideoResponse> getVideo(@PathVariable UUID id) {
         return ResponseEntity.ok(videoService.getVideo(id));
+    }
+
+    // Search video and Pagination endpoint
+    @GetMapping
+    public ResponseEntity<Page<VideoResponse>> getVideos(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(
+                videoService.searchVideos(keyword, page, size));
     }
 
     // Streaming endpoint

@@ -1,5 +1,4 @@
-
-package com.example.dashboard.video.dto;
+package com.example.dashboard.dto;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -18,6 +17,7 @@ public class DashboardVideoResponseDto {
     private VideoVisibility visibility;
     private Instant createdAt;
 
+    // Constructor
     public DashboardVideoResponseDto(
             UUID id,
             String title,
@@ -38,6 +38,7 @@ public class DashboardVideoResponseDto {
         this.createdAt = createdAt;
     }
 
+    // Getters
     public UUID getId() {
         return id;
     }
@@ -57,7 +58,7 @@ public class DashboardVideoResponseDto {
     public String getVideoUrl() {
         return videoUrl;
     }
-    
+
     public VideoStatus getStatus() {
         return status;
     }

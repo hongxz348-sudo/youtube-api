@@ -69,10 +69,7 @@ public class SecurityConfig {
                                                 .requestMatchers(HttpMethod.GET, "/api/videos")
                                                 .permitAll()
 
-                                                .requestMatchers(HttpMethod.GET,"/api/videos/*/thumbnail")
-                                                .permitAll()
-
-                                                .requestMatchers(HttpMethod.GET,"/api/videos/*/stream")
+                                                .requestMatchers(HttpMethod.GET, "/api/videos/**")
                                                 .permitAll()
                                                 
                                                 .requestMatchers(HttpMethod.GET, "/api/users/*/profile")
