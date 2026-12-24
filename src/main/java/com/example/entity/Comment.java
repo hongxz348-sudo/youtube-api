@@ -17,14 +17,18 @@ public class Comment {
     @Column(nullable = false, length = 2000)
     private String content;
 
-    @ManyToOne
-    @JoinColumn(name = "user_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
     private AppUser user;
 
 
-    @ManyToOne
-    @JoinColumn(name = "video_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "video_id", nullable = false)
     private Video video;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_comment_id")
+    private Comment parentComment;
 
     
     @Column(nullable = false, updatable = false)
@@ -47,6 +51,10 @@ public class Comment {
         this.video = video;
     }
 
+    public void setParentComment(Comment parentComment) {
+        this.parentComment = parentComment;
+    }
+
     public void setContent(String content) {
         this.content = content;
     }
@@ -62,6 +70,10 @@ public class Comment {
 
     public Video getVideo() {
         return video;
+    }
+
+    public Comment getParentComment() {
+        return parentComment;
     }
 
     public String getContent() {

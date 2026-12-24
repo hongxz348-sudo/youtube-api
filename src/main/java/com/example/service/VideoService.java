@@ -1,17 +1,18 @@
 package com.example.service;
 
 import java.io.IOException;
-import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.core.io.Resource;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.dto.VideoRequestDto;
 import com.example.dto.VideoResponse;
@@ -33,18 +34,24 @@ public class VideoService {
     private final AppUserRepository appUserRepository;
     private final ThumbnailStorageService thumbnailStorageService;
     private final VideoMapper videoMapper;
+    private final VideoMetadataService videoMetadataService;
+    private final VideoHistoryService videoHistoryService;
 
     public VideoService(
             VideoRepository videoRepository,
             VideoStorageService videoStorageService,
             AppUserRepository appUserRepository,
             ThumbnailStorageService thumbnailStorageService,
-            VideoMapper videoMapper) {
+            VideoMapper videoMapper,
+            VideoMetadataService videoMetadataService,
+            VideoHistoryService videoHistoryService) {
         this.videoRepository = videoRepository;
         this.videoStorageService = videoStorageService;
         this.appUserRepository = appUserRepository;
         this.thumbnailStorageService = thumbnailStorageService;
         this.videoMapper = videoMapper;
+        this.videoMetadataService = videoMetadataService;
+        this.videoHistoryService = videoHistoryService;
     };
 
     // For get Content type for support the HTML tag
@@ -73,6 +80,9 @@ public class VideoService {
         try {
             storageKey = videoStorageService.saveVideo(videoFile);
 
+            Long duration = videoMetadataService.getVideoDuration(
+                    videoStorageService.getVideoPath(storageKey).toString());
+
             if (thumbnail != null && !thumbnail.isEmpty()) {
                 thumbnailKey = thumbnailStorageService.saveThumbnail(thumbnail);
             }
@@ -87,6 +97,7 @@ public class VideoService {
             video.setContentType(videoFile.getContentType());
             video.setUploader(uploader);
             video.setStatus(VideoStatus.READY);
+            video.setDurationSeconds(duration);
 
             Video savedVideo = videoRepository.save(video);
 
@@ -113,28 +124,28 @@ public class VideoService {
         }
     }
 
-    // Get all videos
-    public List<VideoResponse> getVideos() {
-
-        return videoRepository.findByVisibilityAndStatus(
-                VideoVisibility.PUBLIC,
-                VideoStatus.READY)
-                .stream()
-                .map(video -> {
-                    return videoMapper.toResponse(video);
-                })
-                .toList();
-    }
-
     // Get one video
-    public VideoResponse getVideo(UUID videoId) {
-        Video video = videoRepository
-                .findByIdAndVisibilityAndStatus(
-                        videoId,
-                        VideoVisibility.PUBLIC,
-                        VideoStatus.READY)
+    @Transactional
+    public VideoResponse getVideo(UUID videoId, Authentication authentication) {
+        Video video = videoRepository.findById(videoId)
                 .orElseThrow(() -> new RuntimeException("Video not found"));
-        return videoMapper.toResponse(video);
+
+        if ((video.getVisibility() == VideoVisibility.PRIVATE
+                || video.getVisibility() == VideoVisibility.UNLISTED)
+                && !isOwner(video, authentication)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You are not allowed to watch this video.");
+        }
+
+        videoRepository.incrementViewCount(videoId);
+
+        Video updatedVideo = videoRepository.findById(videoId)
+                .orElseThrow(() -> new RuntimeException("Video not found"));
+
+        videoHistoryService.record(authentication, updatedVideo);
+
+        return videoMapper.toResponse(updatedVideo);
     }
 
     // Search and Pagination
@@ -165,9 +176,28 @@ public class VideoService {
     }
 
     // Video Streaming
-    public Resource streamVideo(UUID id) throws IOException {
+    public Resource streamVideo(UUID id, Authentication authentication)
+            throws IOException {
+
         Video video = videoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Video not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Video not found"));
+
+        // PUBLIC: Everyone can watch
+        if (video.getVisibility() == VideoVisibility.PUBLIC) {
+            return videoStorageService.streamVideo(video.getStorageKey());
+        }
+
+        // UNLISTED and PRIVATE: Owner only
+        if (authentication == null
+                || authentication instanceof AnonymousAuthenticationToken
+                || !video.getUploader().getEmail()
+                        .equals(authentication.getName())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You are not allowed to watch this video.");
+        }
 
         return videoStorageService.streamVideo(video.getStorageKey());
     }
@@ -184,6 +214,13 @@ public class VideoService {
         }
 
         return thumbnailStorageService.streamThumbnail(thumbnailKey);
+    }
+
+    private boolean isOwner(Video video, Authentication authentication) {
+        return authentication != null
+                && !(authentication instanceof AnonymousAuthenticationToken)
+                && video.getUploader().getEmail()
+                        .equals(authentication.getName());
     }
 
 }

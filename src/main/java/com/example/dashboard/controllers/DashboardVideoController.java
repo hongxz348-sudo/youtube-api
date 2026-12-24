@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.example.dashboard.dto.DashboardVideoResponseDto;
+import com.example.dashboard.dto.DashboardVideoActivityResponseDto;
+import com.example.dashboard.services.DashboardVideoActivityService;
 import com.example.dashboard.services.DashboardVideoService;
 import com.example.dto.VideoRequestDto;
 import com.example.entity.VideoStatus;
@@ -28,9 +30,20 @@ import com.example.entity.VideoVisibility;
 public class DashboardVideoController {
 
     final DashboardVideoService dashboardVideoService;
+    final DashboardVideoActivityService dashboardVideoActivityService;
 
-    public DashboardVideoController(DashboardVideoService dashboardVideoService) {
+    public DashboardVideoController(
+            DashboardVideoService dashboardVideoService,
+            DashboardVideoActivityService dashboardVideoActivityService) {
         this.dashboardVideoService = dashboardVideoService;
+        this.dashboardVideoActivityService = dashboardVideoActivityService;
+    }
+
+    @GetMapping("/activity")
+    public ResponseEntity<DashboardVideoActivityResponseDto> getMyActivity(
+            Authentication authentication) {
+        return ResponseEntity.ok(
+                dashboardVideoActivityService.getMyActivity(authentication));
     }
 
 

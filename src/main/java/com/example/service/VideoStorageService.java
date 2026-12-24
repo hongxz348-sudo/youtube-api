@@ -101,4 +101,13 @@ public class VideoStorageService {
 
         return new UrlResource(videoPath.toUri());
     }
+
+    
+    public Path getVideoPath(String storageKey) {
+        Path videoPath = videoDirectory.resolve(storageKey).normalize();
+        if (!videoPath.startsWith(videoDirectory)) {
+            throw new IllegalArgumentException("Invalid video path.");
+        }
+        return videoPath;
+    }
 }

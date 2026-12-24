@@ -8,6 +8,7 @@ import com.example.repository.AppUserRepository;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -40,17 +41,32 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain)
             throws ServletException, IOException {
 
-        // 1. Get Authorization header
+        // 1. Get token from Authorization header
+        String token = null;
+
         String authHeader = request.getHeader("Authorization");
 
-        // 2. Check Bearer token
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            token = authHeader.substring(7);
+        }
+
+        // 2. If no Bearer token, check Cookie
+        if (token == null || token.isBlank()) {
+            if (request.getCookies() != null) {
+                for (Cookie cookie : request.getCookies()) {
+                    if ("access_token".equals(cookie.getName())) {
+                        token = cookie.getValue();
+                        break;
+                    }
+                }
+            }
+        }
+
+        // 3. No token: continue as guest
+        if (token == null || token.isBlank()) {
             filterChain.doFilter(request, response);
             return;
         }
-
-        // 3. Extract token
-        String token = authHeader.substring(7);
 
         // 4. Validate token
         if (!jwtService.isTokenValid(token)) {
@@ -64,38 +80,30 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         // 6. Check authentication
         if (SecurityContextHolder.getContext().getAuthentication() == null) {
 
-            // 7. Find user in database
             AppUser appUser = appUserRepository.findByEmail(email)
                     .orElse(null);
 
             if (appUser != null) {
 
-                // 8. Create UserDetails
                 UserDetails userDetails = User.withUsername(appUser.getEmail())
                         .password(appUser.getHashedPassword())
                         .authorities("ROLE_USER")
                         .build();
 
-                // 9. Create authentication object
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(
-                                userDetails,
-                                null,
-                                userDetails.getAuthorities()
-                        );
+                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                        userDetails,
+                        null,
+                        userDetails.getAuthorities());
 
                 authentication.setDetails(
                         new WebAuthenticationDetailsSource()
-                                .buildDetails(request)
-                );
+                                .buildDetails(request));
 
-                // 10. Save authentication
                 SecurityContextHolder.getContext()
                         .setAuthentication(authentication);
             }
         }
 
-        // 11. Continue filter chain
         filterChain.doFilter(request, response);
     }
 }

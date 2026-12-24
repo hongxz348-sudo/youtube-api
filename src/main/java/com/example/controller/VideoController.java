@@ -41,16 +41,11 @@ public class VideoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    // Get all videos endpoint
-    // @GetMapping
-    // public ResponseEntity<List<VideoResponse>> getVideos() {
-    //     return ResponseEntity.ok(videoService.getVideos());
-    // }
 
     // Get one video endpoint
     @GetMapping("{id}")
-    public ResponseEntity<VideoResponse> getVideo(@PathVariable UUID id) {
-        return ResponseEntity.ok(videoService.getVideo(id));
+    public ResponseEntity<VideoResponse> getVideo(@PathVariable UUID id,Authentication authentication) {
+        return ResponseEntity.ok(videoService.getVideo(id,authentication));
     }
 
     // Search video and Pagination endpoint
@@ -65,8 +60,8 @@ public class VideoController {
 
     // Streaming endpoint
     @GetMapping("/{id}/stream")
-    public ResponseEntity<Resource> streamVideo(@PathVariable UUID id) throws IOException {
-        Resource resource = videoService.streamVideo(id);
+    public ResponseEntity<Resource> streamVideo(@PathVariable UUID id,Authentication authentication) throws IOException {
+        Resource resource = videoService.streamVideo(id,authentication);
 
         String contentType = videoService.getVideoContentType(id);
         MediaType mediaType = contentType != null

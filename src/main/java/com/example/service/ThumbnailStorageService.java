@@ -41,7 +41,7 @@ public class ThumbnailStorageService {
             extension = originalFilename.substring(
                     originalFilename.lastIndexOf("."));
 
-            if (!extension.matches("(?i)\\.(png|webp|jpeg|jpg)")) {
+            if (!extension.matches("(?i)\\.(png|webp|jpeg|jpg|jfif)")) {
                 throw new IllegalArgumentException(
                         "Unsupported thumnail format.");
             }

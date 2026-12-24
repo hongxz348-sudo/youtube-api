@@ -19,6 +19,8 @@ public class VideoResponse {
     private Instant createdAt;
     private String uploaderName;
     private String uploaderProfileUrl;
+    private Long durationSeconds;
+    private Long viewCount;
 
     public VideoResponse(
             UUID id,
@@ -30,7 +32,9 @@ public class VideoResponse {
             VideoVisibility visibility,
             Instant createdAt,
             String uploaderName,
-            String uploaderProfileUrl
+            String uploaderProfileUrl,
+            Long durationSeconds,
+            Long viewCount
         ) {
 
         this.id = id;
@@ -43,6 +47,8 @@ public class VideoResponse {
         this.createdAt = createdAt;
         this.uploaderName = uploaderName;
         this.uploaderProfileUrl = uploaderProfileUrl;
+        this.durationSeconds = durationSeconds;
+        this.viewCount = viewCount;
     }
 
     public UUID getId() {
@@ -83,5 +89,12 @@ public class VideoResponse {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+    public Long getDurationSeconds() {
+        return durationSeconds;
+    }
+
+    public Long getViewCount() {
+        return viewCount;
     }
 }

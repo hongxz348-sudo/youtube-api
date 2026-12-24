@@ -41,7 +41,7 @@ public class ProfileStorageService {
             extension = originalFilename.substring(
                     originalFilename.lastIndexOf("."));
 
-            if (!extension.matches("(?i)\\.(png|webp|jpeg|jpg)")) {
+            if (!extension.matches("(?i)\\.(png|webp|jpeg|jpg|jfif)")) {
                 throw new IllegalArgumentException(
                         "Unsupported image format.");
             }

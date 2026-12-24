@@ -35,6 +35,11 @@ public class VideoMapper {
                 video.getVisibility(),
                 video.getCreatedAt(),
                 uploader.getUsername(),
-                profileUrl);
+                profileUrl,
+                video.getDurationSeconds(),
+                video.getViewCount() != null
+                        ? video.getViewCount()
+                        : 0L
+        );
     }
 }

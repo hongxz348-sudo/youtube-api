@@ -17,7 +17,7 @@ public class Video {
     private String title;
 
     @Column(length = 2000,nullable = true)
-    private String description;
+    private String description ;
 
     @Column(length = 255)
     private String storageKey;
@@ -27,6 +27,9 @@ public class Video {
     private Long fileSizeBytes;
 
     private Long durationSeconds;
+
+    @Column(nullable = true)
+    private Long viewCount = 0L;
 
     @Column(length = 100)
     private String contentType;
@@ -80,6 +83,10 @@ public class Video {
         this.durationSeconds = durationSeconds;
     }
 
+    public void setViewCount(Long viewCount) {
+        this.viewCount = viewCount;
+    }
+
     public void setContentType(String contentType) {
         this.contentType = contentType;
     }
@@ -123,6 +130,10 @@ public class Video {
 
     public Long getDurationSeconds() {
         return durationSeconds;
+    }
+
+    public Long getViewCount() {
+        return viewCount;
     }
 
     public String getContentType() {

@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -12,53 +13,75 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.entity.Comment;
+import com.example.dto.CommentRequestDto;
+import com.example.dto.CommentResponseDto;
+import com.example.dto.CommentUpdateRequestDto;
 import com.example.service.CommentService;
 
-@RestController 
+import jakarta.validation.Valid;
+
+@RestController
 @RequestMapping("/api/comments")
 public class CommentController {
 
-    //Injection Constructor
     private final CommentService commentService;
-    public CommentController(CommentService commentService){
+
+    public CommentController(CommentService commentService) {
         this.commentService = commentService;
     }
 
-
-    //Create comment
-    @PostMapping 
-    public ResponseEntity<Comment> createComment(@RequestBody Comment comment){
+    @PostMapping
+    public ResponseEntity<CommentResponseDto> createComment(
+            @Valid @RequestBody CommentRequestDto request,
+            Authentication authentication) {
         return ResponseEntity.status(HttpStatus.CREATED)
-            .body(commentService.createComment(comment));
+                .body(commentService.createComment(request, authentication));
     }
 
-    //Get comments
     @GetMapping
-    public ResponseEntity<List<Comment>> getComments(){
-        return ResponseEntity.ok(commentService.getComments());
+    public ResponseEntity<List<CommentResponseDto>> getComments(
+            @RequestParam UUID videoId,
+            Authentication authentication) {
+        return ResponseEntity.ok(
+                commentService.getComments(videoId, authentication));
     }
 
-    //Get comment
     @GetMapping("/{commentId}")
-    public ResponseEntity<Comment> getComment(@PathVariable UUID commentId){
-        return ResponseEntity.ok(commentService.getComment(commentId));
+    public ResponseEntity<CommentResponseDto> getComment(
+            @PathVariable UUID commentId,
+            Authentication authentication) {
+        return ResponseEntity.ok(
+                commentService.getComment(commentId, authentication));
     }
 
-    //Update comment
+    @GetMapping("/{commentId}/replies")
+    public ResponseEntity<List<CommentResponseDto>> getReplies(
+            @PathVariable UUID commentId,
+            Authentication authentication) {
+        return ResponseEntity.ok(
+                commentService.getReplies(commentId, authentication));
+    }
+
     @PutMapping("/{commentId}")
-    public ResponseEntity<Comment> updateComment(@PathVariable UUID commentId,@RequestBody Comment comment){
-        return ResponseEntity.ok(commentService.updateComment(commentId,comment));
+    public ResponseEntity<CommentResponseDto> updateComment(
+            @PathVariable UUID commentId,
+            @Valid @RequestBody CommentUpdateRequestDto request,
+            Authentication authentication) {
+        return ResponseEntity.ok(
+                commentService.updateComment(
+                        commentId,
+                        request,
+                        authentication));
     }
 
-    //Update comment
     @DeleteMapping("/{commentId}")
-    public ResponseEntity<String> deleteComment(@PathVariable UUID commentId){
-        commentService.deleteComment(commentId);
-        return ResponseEntity.ok("Comment deleted successfully");
+    public ResponseEntity<Void> deleteComment(
+            @PathVariable UUID commentId,
+            Authentication authentication) {
+        commentService.deleteComment(commentId, authentication);
+        return ResponseEntity.noContent().build();
     }
-
-
 }

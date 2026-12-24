@@ -5,16 +5,26 @@ import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-
-import com.example.entity.Subscription;
+import com.example.dto.SubscriptionRequestDto;
+import com.example.dto.SubscriptionResponseDto;
+import com.example.dto.SubscriptionStatusResponseDto;
 import com.example.service.SubscriptionService;
 
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/subscriptions")
 public class SubscriptionController {
+
     private final SubscriptionService subscriptionService;
 
     public SubscriptionController(SubscriptionService subscriptionService) {
@@ -22,30 +32,37 @@ public class SubscriptionController {
     }
 
     @PostMapping
-    public ResponseEntity<Subscription> createSubscription(@RequestBody Subscription subscription) {
+    public ResponseEntity<SubscriptionResponseDto> createSubscription(
+            @Valid @RequestBody SubscriptionRequestDto request,
+            Authentication authentication) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(subscriptionService.createSubscription(subscription));
+                .body(subscriptionService.createSubscription(
+                        request,
+                        authentication));
     }
 
     @GetMapping
-    public ResponseEntity<List<Subscription>> getSubscriptions() {
-        return ResponseEntity.ok(subscriptionService.getSubscriptions());
+    public ResponseEntity<List<SubscriptionResponseDto>> getSubscriptions(
+            Authentication authentication) {
+        return ResponseEntity.ok(
+                subscriptionService.getSubscriptions(authentication));
     }
 
-    @GetMapping("{id}")
-    public ResponseEntity<Subscription> getSubscription(@PathVariable UUID id) {
-        return ResponseEntity.ok(subscriptionService.getSubscription(id));
+    @GetMapping("/{channelId}/status")
+    public ResponseEntity<SubscriptionStatusResponseDto> getStatus(
+            @PathVariable UUID channelId,
+            Authentication authentication) {
+        return ResponseEntity.ok(
+                subscriptionService.getStatus(channelId, authentication));
     }
 
-    @PostMapping("{id}")
-    public ResponseEntity<Subscription> updateSubscription(@PathVariable UUID id,@RequestBody Subscription subscription ) {
-        return ResponseEntity.ok(subscriptionService.updateSubscription(id,subscription));
+    @DeleteMapping("/{channelId}")
+    public ResponseEntity<Void> deleteSubscription(
+            @PathVariable UUID channelId,
+            Authentication authentication) {
+        subscriptionService.deleteSubscription(
+                channelId,
+                authentication);
+        return ResponseEntity.noContent().build();
     }
-
-    @DeleteMapping("{id}")
-    public ResponseEntity<String> deleteSubscription(@PathVariable UUID id ) {
-        subscriptionService.deleteSubscription(id);
-        return ResponseEntity.ok("Subscription deleted successully");
-    }
-
 }

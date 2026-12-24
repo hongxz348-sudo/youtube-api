@@ -14,6 +14,7 @@ import com.example.entity.VideoVisibility;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.repository.query.Param;
 
 @Repository
@@ -28,6 +29,14 @@ public interface VideoRepository extends JpaRepository<Video, UUID> {
             UUID id,
             VideoVisibility visibility,
             VideoStatus status);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+            UPDATE Video v
+            SET v.viewCount = COALESCE(v.viewCount, 0) + 1
+            WHERE v.id = :id
+            """)
+    int incrementViewCount(@Param("id") UUID id);
 
     // Video public Filter
     @Query("""
