@@ -1,6 +1,7 @@
 package com.example.dashboard.controllers;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -66,6 +67,16 @@ public class DashboardVideoController {
                     size
                 )
             );
+    }
+
+    @GetMapping("/recent")
+    public ResponseEntity<List<DashboardVideoResponseDto>> getRecentVideos(
+            Authentication authentication,
+            @RequestParam(defaultValue = "5") int limit) {
+        return ResponseEntity.ok(
+                dashboardVideoService.getRecentVideos(
+                        authentication,
+                        limit));
     }
 
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

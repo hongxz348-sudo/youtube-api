@@ -1,8 +1,15 @@
 package com.example.service;
 
+import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -73,6 +80,53 @@ public class SubscriptionService {
                 .toList();
     }
 
+    public Page<SubscriptionResponseDto> getSubscriptions(
+            Authentication authentication,
+            String keyword,
+            Instant fromDate,
+            Instant toDate,
+            int page,
+            int size) {
+        AppUser subscriber = getCurrentUser(authentication);
+        validatePagination(page, size);
+
+        if (fromDate != null && toDate != null && fromDate.isAfter(toDate)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "fromDate must not be after toDate");
+        }
+
+        String searchKeyword =
+                keyword == null || keyword.isBlank() ? null : keyword.trim();
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by("createdAt").descending());
+
+        Page<Subscription> subscriptions =
+                subscriptionRepository.findSubscriptions(
+                        subscriber.getId(),
+                        searchKeyword,
+                        fromDate,
+                        toDate,
+                        pageable);
+
+        Map<UUID, AppUser> channels = new HashMap<>();
+        appUserRepository.findAllById(
+                subscriptions.getContent().stream()
+                        .map(Subscription::getChannelId)
+                        .toList())
+                .forEach(channel -> channels.put(channel.getId(), channel));
+
+        return subscriptions.map(subscription -> {
+            AppUser channel = channels.get(subscription.getChannelId());
+            return toResponse(
+                    subscription,
+                    channel == null ? null : channel.getUsername(),
+                    channel == null ? null : channel.getEmail());
+        });
+    }
+
     public SubscriptionStatusResponseDto getStatus(
             UUID channelId,
             Authentication authentication) {
@@ -128,11 +182,34 @@ public class SubscriptionService {
                 resource + " not found");
     }
 
+    private void validatePagination(int page, int size) {
+        if (page < 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Page must not be negative");
+        }
+
+        if (size < 1 || size > 50) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Size must be between 1 and 50");
+        }
+    }
+
     private SubscriptionResponseDto toResponse(Subscription subscription) {
+        return toResponse(subscription, null, null);
+    }
+
+    private SubscriptionResponseDto toResponse(
+            Subscription subscription,
+            String channelUsername,
+            String channelEmail) {
         return new SubscriptionResponseDto(
                 subscription.getId(),
                 subscription.getSubscriberId(),
                 subscription.getChannelId(),
+                channelUsername,
+                channelEmail,
                 subscription.getCreatedAt());
     }
 }

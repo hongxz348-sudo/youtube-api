@@ -25,6 +25,10 @@ public interface VideoRepository extends JpaRepository<Video, UUID> {
 
     List<Video> findByUploader_Email(String email);
 
+    Page<Video> findByUploader_EmailOrderByCreatedAtDesc(
+            String email,
+            Pageable pageable);
+
     Optional<Video> findByIdAndVisibilityAndStatus(
             UUID id,
             VideoVisibility visibility,

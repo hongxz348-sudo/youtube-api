@@ -81,6 +81,26 @@ public class DashboardVideoService {
         ).map(dashboardVideoMapper::toResponse);
     }
 
+    public List<DashboardVideoResponseDto> getRecentVideos(
+            Authentication authentication,
+            int limit) {
+        if (limit < 1 || limit > 50) {
+            throw new IllegalArgumentException(
+                    "Limit must be between 1 and 50");
+        }
+
+        Pageable pageable = PageRequest.of(
+                0,
+                limit,
+                Sort.by("createdAt").descending());
+
+        return videoRepository.findByUploader_EmailOrderByCreatedAtDesc(
+                authentication.getName(),
+                pageable)
+                .map(dashboardVideoMapper::toResponse)
+                .getContent();
+    }
+
     // Update videos
     @Transactional(rollbackFor = IOException.class)
     public DashboardVideoResponseDto updateVideo(

@@ -5,8 +5,6 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.example.entity.AppUser;
-import com.example.entity.Video;
 import com.example.entity.VideoLike;
 
 public interface VideoLikeRepository extends JpaRepository<VideoLike,UUID> {
