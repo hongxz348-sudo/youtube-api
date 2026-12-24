@@ -24,8 +24,8 @@ import com.example.entity.VideoStatus;
 import com.example.entity.VideoVisibility;
 import com.example.repository.AppUserRepository;
 import com.example.repository.VideoRepository;
-import com.example.service.ThumbnailStorageService;
-import com.example.service.VideoStorageService;
+import com.example.services.ThumbnailStorageService;
+import com.example.services.VideoStorageService;
 
 @Service
 public class DashboardVideoService {
