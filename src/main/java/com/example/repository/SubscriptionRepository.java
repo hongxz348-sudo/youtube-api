@@ -28,6 +28,17 @@ public interface SubscriptionRepository extends JpaRepository<Subscription,UUID>
     long countByChannelId(UUID channelId);
 
     @Query("""
+            SELECT COUNT(s) FROM Subscription s
+            WHERE s.channelId = :channelId
+            AND (:startDate IS NULL OR s.createdAt >= :startDate)
+            AND (:endDate IS NULL OR s.createdAt <= :endDate)
+            """)
+    long countReportSubscribers(
+            @Param("channelId") UUID channelId,
+            @Param("startDate") Instant startDate,
+            @Param("endDate") Instant endDate);
+
+    @Query("""
             SELECT s FROM Subscription s, AppUser u
             WHERE s.subscriberId = :subscriberId
             AND s.channelId = u.id

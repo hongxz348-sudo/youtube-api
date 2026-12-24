@@ -2,6 +2,7 @@ package com.example.repository;
 
 import java.util.UUID;
 import java.util.List;
+import java.time.Instant;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +29,17 @@ public interface CommentRepository extends JpaRepository<Comment,UUID> {
     void deleteByParentComment_Id(UUID parentCommentId);
 
     long countByVideo_Id(UUID videoId);
+
+    @Query("""
+            SELECT COUNT(c) FROM Comment c
+            WHERE c.video.uploader.email = :email
+            AND (:startDate IS NULL OR c.createdAt >= :startDate)
+            AND (:endDate IS NULL OR c.createdAt <= :endDate)
+            """)
+    long countReportComments(
+            @Param("email") String email,
+            @Param("startDate") Instant startDate,
+            @Param("endDate") Instant endDate);
 
     @Query("""
             SELECT c FROM Comment c

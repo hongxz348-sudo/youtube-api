@@ -1,6 +1,7 @@
 package com.example.repository;
 
 import java.util.List;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -24,6 +25,18 @@ public interface VideoRepository extends JpaRepository<Video, UUID> {
             VideoStatus status);
 
     List<Video> findByUploader_Email(String email);
+
+    @Query("""
+            SELECT v FROM Video v
+            WHERE v.uploader.email = :email
+            AND (:startDate IS NULL OR v.createdAt >= :startDate)
+            AND (:endDate IS NULL OR v.createdAt <= :endDate)
+            ORDER BY v.createdAt DESC
+            """)
+    List<Video> findReportVideos(
+            @Param("email") String email,
+            @Param("startDate") Instant startDate,
+            @Param("endDate") Instant endDate);
 
     Page<Video> findByUploader_EmailOrderByCreatedAtDesc(
             String email,
