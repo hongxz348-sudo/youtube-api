@@ -26,6 +26,7 @@ public class DashboardVideoMapper {
                                 videoUrl,
                                 video.getStatus(),
                                 video.getVisibility(),
+                                video.getViewCount(),
                                 video.getCreatedAt());
         }
 }

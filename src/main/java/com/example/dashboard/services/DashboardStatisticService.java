@@ -1,5 +1,6 @@
 package com.example.dashboard.services;
 
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.security.core.Authentication;
@@ -88,6 +89,19 @@ public class DashboardStatisticService {
         long subscriberCount = subscriptionRepository
                 .countByChannelId(currentUser.getId());
 
+        List<DashboardVideoPerformanceDto> topVideos =
+                videoPerformance.stream()
+                        .sorted(
+                                Comparator
+                                        .comparingLong(
+                                                DashboardVideoPerformanceDto::viewCount)
+                                        .reversed()
+                                        .thenComparing(
+                                                DashboardVideoPerformanceDto::createdAt,
+                                                Comparator.reverseOrder()))
+                        .limit(3)
+                        .toList();
+
         // Return statistics
         return new DashboardStatisticResponseDto(
             totalVideos,
@@ -98,7 +112,8 @@ public class DashboardStatisticService {
             totalLikes,
             totalComments,
             subscriberCount,
-            videoPerformance
+            videoPerformance,
+            topVideos
         );
     }
 }

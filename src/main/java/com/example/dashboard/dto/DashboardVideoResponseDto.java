@@ -15,6 +15,7 @@ public class DashboardVideoResponseDto {
     private String videoUrl;
     private VideoStatus status;
     private VideoVisibility visibility;
+    private Long viewCount;
     private Instant createdAt;
 
     // Constructor
@@ -26,6 +27,7 @@ public class DashboardVideoResponseDto {
             String videoUrl,
             VideoStatus status,
             VideoVisibility visibility,
+            Long viewCount,
             Instant createdAt) {
 
         this.id = id;
@@ -35,6 +37,7 @@ public class DashboardVideoResponseDto {
         this.videoUrl = videoUrl;
         this.status = status;
         this.visibility = visibility;
+        this.viewCount = viewCount;
         this.createdAt = createdAt;
     }
 
@@ -65,6 +68,10 @@ public class DashboardVideoResponseDto {
 
     public VideoVisibility getVisibility() {
         return visibility;
+    }
+
+    public Long getViewCount() {
+        return viewCount;
     }
 
     public Instant getCreatedAt() {

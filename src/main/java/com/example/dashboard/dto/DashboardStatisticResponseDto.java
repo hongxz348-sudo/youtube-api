@@ -11,6 +11,7 @@ public record DashboardStatisticResponseDto(
     long totalLikes,
     long totalComments,
     long subscriberCount,
-    List<DashboardVideoPerformanceDto> videoPerformance
+    List<DashboardVideoPerformanceDto> videoPerformance,
+    List<DashboardVideoPerformanceDto> topVideos
 ) {
 }

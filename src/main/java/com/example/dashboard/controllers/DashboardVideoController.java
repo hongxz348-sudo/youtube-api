@@ -72,7 +72,7 @@ public class DashboardVideoController {
     @GetMapping("/recent")
     public ResponseEntity<List<DashboardVideoResponseDto>> getRecentVideos(
             Authentication authentication,
-            @RequestParam(defaultValue = "5") int limit) {
+            @RequestParam(defaultValue = "6") int limit) {
         return ResponseEntity.ok(
                 dashboardVideoService.getRecentVideos(
                         authentication,
