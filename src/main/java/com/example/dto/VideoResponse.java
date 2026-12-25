@@ -21,6 +21,8 @@ public class VideoResponse {
     private String uploaderProfileUrl;
     private Long durationSeconds;
     private Long viewCount;
+    private UUID categoryId;
+    private VideoCategoryResponseDto category;
 
     public VideoResponse(
             UUID id,
@@ -34,7 +36,9 @@ public class VideoResponse {
             String uploaderName,
             String uploaderProfileUrl,
             Long durationSeconds,
-            Long viewCount
+            Long viewCount,
+            UUID categoryId,
+            VideoCategoryResponseDto category
         ) {
 
         this.id = id;
@@ -49,6 +53,8 @@ public class VideoResponse {
         this.uploaderProfileUrl = uploaderProfileUrl;
         this.durationSeconds = durationSeconds;
         this.viewCount = viewCount;
+        this.categoryId = categoryId;
+        this.category = category;
     }
 
     public UUID getId() {
@@ -96,5 +102,13 @@ public class VideoResponse {
 
     public Long getViewCount() {
         return viewCount;
+    }
+
+    public UUID getCategoryId() {
+        return categoryId;
+    }
+
+    public VideoCategoryResponseDto getCategory() {
+        return category;
     }
 }

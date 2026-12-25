@@ -3,7 +3,9 @@ package com.example.mapper;
 import org.springframework.stereotype.Component;
 
 import com.example.dto.VideoResponse;
+import com.example.dto.VideoCategoryResponseDto;
 import com.example.entity.AppUser;
+import com.example.entity.Category;
 import com.example.entity.Video;
 
 @Component
@@ -25,6 +27,14 @@ public class VideoMapper {
                 ? "/users/" + uploader.getId() + "/profile"
                 : null;
 
+        Category category = video.getCategory();
+        VideoCategoryResponseDto categoryResponse = category != null
+                ? new VideoCategoryResponseDto(
+                        category.getId(),
+                        category.getName(),
+                        category.getDescription())
+                : null;
+
         return new VideoResponse(
                 video.getId(),
                 video.getTitle(),
@@ -39,7 +49,9 @@ public class VideoMapper {
                 video.getDurationSeconds(),
                 video.getViewCount() != null
                         ? video.getViewCount()
-                        : 0L
+                        : 0L,
+                category != null ? category.getId() : null,
+                categoryResponse
         );
     }
 }

@@ -26,6 +26,8 @@ import com.example.user.dto.DashboardVideoResponseDto;
 import com.example.user.services.DashboardVideoActivityService;
 import com.example.user.services.DashboardVideoService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/dashboard/videos")
 public class DashboardVideoController {
@@ -82,7 +84,7 @@ public class DashboardVideoController {
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<DashboardVideoResponseDto> updateVideo(
             @PathVariable UUID id,
-            @RequestPart("request") VideoRequestDto request,
+            @Valid @RequestPart("request") VideoRequestDto request,
             @RequestPart(value = "videoFile", required = false) MultipartFile videoFile,
             @RequestPart(value = "thumbnailFile", required = false) MultipartFile thumbnailFile,
             Authentication authentication) throws IOException {

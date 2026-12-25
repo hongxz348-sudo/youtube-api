@@ -18,6 +18,8 @@ import com.example.dto.VideoResponse;
 import com.example.services.VideoService;
 import com.example.dto.VideoRequestDto;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/videos")
 public class VideoController {
@@ -33,7 +35,7 @@ public class VideoController {
     public ResponseEntity<VideoResponse> uploadVideo(
             @RequestPart("video") MultipartFile videoFile,
             @RequestPart(value = "thumbnail", required = false) MultipartFile thumbnail,
-            @RequestPart("data") VideoRequestDto request,
+            @Valid @RequestPart("data") VideoRequestDto request,
             Authentication authentication) throws IOException {
 
         VideoResponse response = videoService.uploadVideo(request, videoFile, thumbnail, authentication);
@@ -52,10 +54,11 @@ public class VideoController {
     @GetMapping
     public ResponseEntity<Page<VideoResponse>> getVideos(
             @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) UUID categoryId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         return ResponseEntity.ok(
-                videoService.searchVideos(keyword, page, size));
+                videoService.searchVideos(keyword, categoryId, page, size));
     }
 
     // Streaming endpoint

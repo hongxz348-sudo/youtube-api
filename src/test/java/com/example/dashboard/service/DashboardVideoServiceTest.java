@@ -13,8 +13,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.security.core.Authentication;
 
+import com.example.entity.Category;
 import com.example.entity.Video;
 import com.example.repository.AppUserRepository;
+import com.example.repository.CategoryRepository;
 import com.example.repository.VideoRepository;
 import com.example.services.ThumbnailStorageService;
 import com.example.services.VideoStorageService;
@@ -23,6 +25,22 @@ import com.example.user.mapper.DashboardVideoMapper;
 import com.example.user.services.DashboardVideoService;
 
 class DashboardVideoServiceTest {
+
+    @Test
+    void dashboardVideoResponseIncludesCategory() {
+        Video video = new Video();
+        Category category = new Category();
+        category.setName("Music");
+        category.setDescription("Music videos");
+        video.setCategory(category);
+
+        DashboardVideoResponseDto response =
+                new DashboardVideoMapper().toResponse(video);
+
+        assertEquals("Music", response.getCategory().getName());
+        assertEquals("Music videos",
+                response.getCategory().getDescription());
+    }
 
     @Test
     void recentVideosUseAuthenticatedUsersEmail() {
@@ -35,12 +53,15 @@ class DashboardVideoServiceTest {
                 mock(ThumbnailStorageService.class);
         DashboardVideoMapper dashboardVideoMapper =
                 mock(DashboardVideoMapper.class);
+        CategoryRepository categoryRepository =
+                mock(CategoryRepository.class);
         DashboardVideoService service = new DashboardVideoService(
                 videoRepository,
                 appUserRepository,
                 videoStorageService,
                 thumbnailStorageService,
-                dashboardVideoMapper);
+                dashboardVideoMapper,
+                categoryRepository);
 
         UUID videoId = UUID.randomUUID();
         Video video = mock(Video.class);

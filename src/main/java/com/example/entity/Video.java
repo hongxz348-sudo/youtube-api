@@ -47,6 +47,10 @@ public class Video {
     @JoinColumn(name = "uploader_id" , nullable = false)
     private AppUser uploader;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private Category category;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -103,6 +107,10 @@ public class Video {
         this.uploader = uploader;
     }
 
+    public void setCategory(Category category) {
+        this.category = category;
+    }
+
     // Getters
     public UUID getId() {
         return id;
@@ -150,6 +158,10 @@ public class Video {
 
     public AppUser getUploader() {
         return uploader;
+    }
+
+    public Category getCategory() {
+        return category;
     }
 
     public Instant getCreatedAt() {

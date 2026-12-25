@@ -60,6 +60,7 @@ public interface VideoRepository extends JpaRepository<Video, UUID> {
                 SELECT v FROM Video v
                     WHERE v.visibility = :visibility
                     AND v.status = :status
+                    AND (:categoryId IS NULL OR v.category.id = :categoryId)
                     AND (
                         :keyword IS NULL
                         OR LOWER(v.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
@@ -70,6 +71,7 @@ public interface VideoRepository extends JpaRepository<Video, UUID> {
             """)
     Page<Video> searchVideos(
             @Param("keyword") String keyword,
+            @Param("categoryId") UUID categoryId,
             @Param("visibility") VideoVisibility visibility,
             @Param("status") VideoStatus status,
             Pageable pageable);

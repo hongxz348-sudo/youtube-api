@@ -17,11 +17,13 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.dto.VideoRequestDto;
 import com.example.dto.VideoResponse;
 import com.example.entity.AppUser;
+import com.example.entity.Category;
 import com.example.entity.Video;
 import com.example.entity.VideoStatus;
 import com.example.entity.VideoVisibility;
 import com.example.mapper.VideoMapper;
 import com.example.repository.AppUserRepository;
+import com.example.repository.CategoryRepository;
 import com.example.repository.VideoRepository;
 
 import jakarta.transaction.Transactional;
@@ -36,6 +38,7 @@ public class VideoService {
     private final VideoMapper videoMapper;
     private final VideoMetadataService videoMetadataService;
     private final VideoHistoryService videoHistoryService;
+    private final CategoryRepository categoryRepository;
 
     public VideoService(
             VideoRepository videoRepository,
@@ -44,7 +47,8 @@ public class VideoService {
             ThumbnailStorageService thumbnailStorageService,
             VideoMapper videoMapper,
             VideoMetadataService videoMetadataService,
-            VideoHistoryService videoHistoryService) {
+            VideoHistoryService videoHistoryService,
+            CategoryRepository categoryRepository) {
         this.videoRepository = videoRepository;
         this.videoStorageService = videoStorageService;
         this.appUserRepository = appUserRepository;
@@ -52,6 +56,7 @@ public class VideoService {
         this.videoMapper = videoMapper;
         this.videoMetadataService = videoMetadataService;
         this.videoHistoryService = videoHistoryService;
+        this.categoryRepository = categoryRepository;
     };
 
     // For get Content type for support the HTML tag
@@ -73,6 +78,11 @@ public class VideoService {
 
         AppUser uploader = appUserRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not founded"));
+
+        Category category = categoryRepository.findById(request.getCategoryId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Category not found"));
 
         String storageKey = null;
         String thumbnailKey = null;
@@ -96,6 +106,7 @@ public class VideoService {
             video.setFileSizeBytes(videoFile.getSize());
             video.setContentType(videoFile.getContentType());
             video.setUploader(uploader);
+            video.setCategory(category);
             video.setStatus(VideoStatus.READY);
             video.setDurationSeconds(duration);
 
@@ -149,8 +160,10 @@ public class VideoService {
     }
 
     // Search and Pagination
+    @Transactional
     public Page<VideoResponse> searchVideos(
             String keyword,
+            UUID categoryId,
             int page,
             int size) {
 
@@ -170,6 +183,7 @@ public class VideoService {
 
         return videoRepository.searchVideos(
                 searchKeyword,
+                categoryId,
                 VideoVisibility.PUBLIC,
                 VideoStatus.READY,
                 pageable).map(videoMapper::toResponse);

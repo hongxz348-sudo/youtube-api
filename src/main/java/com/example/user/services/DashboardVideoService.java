@@ -17,10 +17,12 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.example.dto.VideoRequestDto;
 import com.example.entity.AppUser;
+import com.example.entity.Category;
 import com.example.entity.Video;
 import com.example.entity.VideoStatus;
 import com.example.entity.VideoVisibility;
 import com.example.repository.AppUserRepository;
+import com.example.repository.CategoryRepository;
 import com.example.repository.VideoRepository;
 import com.example.services.ThumbnailStorageService;
 import com.example.services.VideoStorageService;
@@ -34,19 +36,22 @@ public class DashboardVideoService {
     private final VideoStorageService videoStorageService;
     private final ThumbnailStorageService thumbnailStorageService;
     private final DashboardVideoMapper dashboardVideoMapper;
+    private final CategoryRepository categoryRepository;
 
     public DashboardVideoService(
         VideoRepository videoRepository,
         AppUserRepository appUserRepository,
         VideoStorageService videoStorageService,
         ThumbnailStorageService thumbnailStorageService,
-        DashboardVideoMapper dashboardVideoMapper
+        DashboardVideoMapper dashboardVideoMapper,
+        CategoryRepository categoryRepository
     ) {
         this.videoRepository = videoRepository;
         this.appUserRepository = appUserRepository;
         this.videoStorageService = videoStorageService;
         this.thumbnailStorageService = thumbnailStorageService;
         this.dashboardVideoMapper = dashboardVideoMapper;
+        this.categoryRepository = categoryRepository;
     }
 
     // Listing all my videos
@@ -121,6 +126,9 @@ public class DashboardVideoService {
             throw new RuntimeException("You cannot update this video");
         }
 
+        Category category = categoryRepository.findById(request.getCategoryId())
+                .orElseThrow(() -> new RuntimeException("Category not found"));
+
         String oldStorageKey = video.getStorageKey();
         String oldThumbnailKey = video.getThumbnailKey();
 
@@ -146,6 +154,7 @@ public class DashboardVideoService {
             video.setTitle(request.getTitle());
             video.setDescription(request.getDescription());
             video.setVisibility(request.getVisibility());
+            video.setCategory(category);
 
             videoRepository.save(video);
 

@@ -3,6 +3,7 @@ package com.example.user.dto;
 import java.time.Instant;
 import java.util.UUID;
 
+import com.example.dto.VideoCategoryResponseDto;
 import com.example.entity.VideoStatus;
 import com.example.entity.VideoVisibility;
 
@@ -17,6 +18,8 @@ public class DashboardVideoResponseDto {
     private VideoVisibility visibility;
     private Long viewCount;
     private Instant createdAt;
+    private UUID categoryId;
+    private VideoCategoryResponseDto category;
 
     // Constructor
     public DashboardVideoResponseDto(
@@ -28,7 +31,9 @@ public class DashboardVideoResponseDto {
             VideoStatus status,
             VideoVisibility visibility,
             Long viewCount,
-            Instant createdAt) {
+            Instant createdAt,
+            UUID categoryId,
+            VideoCategoryResponseDto category) {
 
         this.id = id;
         this.title = title;
@@ -39,6 +44,8 @@ public class DashboardVideoResponseDto {
         this.visibility = visibility;
         this.viewCount = viewCount;
         this.createdAt = createdAt;
+        this.categoryId = categoryId;
+        this.category = category;
     }
 
     // Getters
@@ -76,5 +83,13 @@ public class DashboardVideoResponseDto {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public UUID getCategoryId() {
+        return categoryId;
+    }
+
+    public VideoCategoryResponseDto getCategory() {
+        return category;
     }
 }
