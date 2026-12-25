@@ -87,7 +87,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 UserDetails userDetails = User.withUsername(appUser.getEmail())
                         .password(appUser.getHashedPassword())
-                        .authorities("ROLE_USER")
+                        .authorities("ROLE_" + appUser.getRole().name())
                         .build();
 
                 UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(

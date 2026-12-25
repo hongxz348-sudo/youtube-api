@@ -107,7 +107,8 @@ public class AppUserService {
                     updateUser.getId(),
                     updateUser.getUsername(),
                     updateUser.getEmail(),
-                    profileUrl
+                    profileUrl,
+                    updateUser.getRole()
                 );
 
         } catch (IOException | RuntimeException ex) {

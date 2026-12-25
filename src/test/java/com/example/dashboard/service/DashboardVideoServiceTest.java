@@ -13,14 +13,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.security.core.Authentication;
 
-import com.example.dashboard.dto.DashboardVideoResponseDto;
-import com.example.dashboard.mapper.DashboardVideoMapper;
-import com.example.dashboard.services.DashboardVideoService;
 import com.example.entity.Video;
 import com.example.repository.AppUserRepository;
 import com.example.repository.VideoRepository;
 import com.example.services.ThumbnailStorageService;
 import com.example.services.VideoStorageService;
+import com.example.user.dto.DashboardVideoResponseDto;
+import com.example.user.mapper.DashboardVideoMapper;
+import com.example.user.services.DashboardVideoService;
 
 class DashboardVideoServiceTest {
 

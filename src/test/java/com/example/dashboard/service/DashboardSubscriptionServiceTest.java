@@ -16,12 +16,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.security.core.Authentication;
 
-import com.example.dashboard.dto.DashboardSubscriptionResponseDto;
-import com.example.dashboard.services.DashboardSubscriptionService;
 import com.example.entity.AppUser;
 import com.example.entity.Subscription;
 import com.example.repository.AppUserRepository;
 import com.example.repository.SubscriptionRepository;
+import com.example.user.dto.DashboardSubscriptionResponseDto;
+import com.example.user.services.DashboardSubscriptionService;
 
 class DashboardSubscriptionServiceTest {
 

@@ -71,6 +71,8 @@ public class AuthService {
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
-                profileUrl);
+                profileUrl,
+                user.getRole()  
+            );
     }
 }

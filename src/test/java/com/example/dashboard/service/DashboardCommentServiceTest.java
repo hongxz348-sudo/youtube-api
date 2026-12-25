@@ -15,14 +15,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.example.dashboard.dto.DashboardCommentReplyRequestDto;
-import com.example.dashboard.services.DashboardCommentService;
 import com.example.dto.CommentResponseDto;
 import com.example.entity.AppUser;
 import com.example.entity.Comment;
 import com.example.entity.Video;
 import com.example.repository.AppUserRepository;
 import com.example.repository.CommentRepository;
+import com.example.user.dto.DashboardCommentReplyRequestDto;
+import com.example.user.services.DashboardCommentService;
 
 class DashboardCommentServiceTest {
 

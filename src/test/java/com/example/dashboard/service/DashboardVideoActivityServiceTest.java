@@ -12,8 +12,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.Authentication;
 
-import com.example.dashboard.dto.DashboardVideoActivityResponseDto;
-import com.example.dashboard.services.DashboardVideoActivityService;
 import com.example.entity.AppUser;
 import com.example.entity.Video;
 import com.example.entity.VideoHistory;
@@ -21,6 +19,8 @@ import com.example.entity.VideoLike;
 import com.example.repository.AppUserRepository;
 import com.example.repository.VideoHistoryRepository;
 import com.example.repository.VideoLikeRepository;
+import com.example.user.dto.DashboardVideoActivityResponseDto;
+import com.example.user.services.DashboardVideoActivityService;
 
 class DashboardVideoActivityServiceTest {
 

@@ -12,8 +12,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.Authentication;
 
-import com.example.dashboard.dto.DashboardStatisticResponseDto;
-import com.example.dashboard.services.DashboardStatisticService;
 import com.example.entity.AppUser;
 import com.example.entity.Video;
 import com.example.entity.VideoVisibility;
@@ -22,6 +20,8 @@ import com.example.repository.CommentRepository;
 import com.example.repository.SubscriptionRepository;
 import com.example.repository.VideoLikeRepository;
 import com.example.repository.VideoRepository;
+import com.example.user.dto.DashboardStatisticResponseDto;
+import com.example.user.services.DashboardStatisticService;
 
 class DashboardStatisticServiceTest {
 

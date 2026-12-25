@@ -27,6 +27,10 @@ public class AppUser {
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private UserRole role = UserRole.USER;
+
     public AppUser() {
     }
 
@@ -66,6 +70,9 @@ public class AppUser {
     }
     public String getHashedPassword() {
         return hashedPassword;
+    }
+    public UserRole getRole() {
+        return role;
     }
     public Instant getCreatedAt() {
         return createdAt;

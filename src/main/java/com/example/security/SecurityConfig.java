@@ -78,6 +78,15 @@ public class SecurityConfig {
                                                 .requestMatchers(HttpMethod.GET, "/api/users/*/profile")
                                                 .permitAll()
 
+                                                .requestMatchers(HttpMethod.GET, "/api/admin/categories")
+                                                .permitAll()
+
+                                                .requestMatchers("/api/admin/categories")
+                                                .hasRole("ADMIN")
+
+                                                .requestMatchers("/api/admin/categories/**")
+                                                .hasRole("ADMIN")
+
                                                 .anyRequest().authenticated())
                                 .sessionManagement(session -> session
                                                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS))

@@ -22,12 +22,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.example.dashboard.dto.ReportFileDto;
-import com.example.dashboard.export.CsvReportExporter;
-import com.example.dashboard.reports.ReportFormat;
-import com.example.dashboard.reports.ReportType;
-import com.example.dashboard.services.DashboardReportService;
-import com.example.dashboard.services.ReportPeriodResolver;
 import com.example.entity.AppUser;
 import com.example.entity.Video;
 import com.example.entity.VideoStatus;
@@ -37,6 +31,12 @@ import com.example.repository.CommentRepository;
 import com.example.repository.SubscriptionRepository;
 import com.example.repository.VideoLikeRepository;
 import com.example.repository.VideoRepository;
+import com.example.user.dto.ReportFileDto;
+import com.example.user.export.CsvReportExporter;
+import com.example.user.reports.ReportFormat;
+import com.example.user.reports.ReportType;
+import com.example.user.services.DashboardReportService;
+import com.example.user.services.ReportPeriodResolver;
 
 class DashboardReportServiceTest {
 
