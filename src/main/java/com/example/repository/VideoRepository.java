@@ -98,6 +98,25 @@ public interface VideoRepository extends JpaRepository<Video, UUID> {
             Pageable pageable
         );
 
+    @Query("""
+            SELECT v FROM Video v
+            WHERE (:keyword IS NULL
+                OR LOWER(v.title) LIKE LOWER(CONCAT('%', :keyword, '%')))
+            AND (:uploaderName IS NULL
+                OR LOWER(v.uploader.username)
+                    LIKE LOWER(CONCAT('%', :uploaderName, '%')))
+            AND (:visibility IS NULL OR v.visibility = :visibility)
+            AND (:fromDate IS NULL OR v.createdAt >= :fromDate)
+            AND (:toDate IS NULL OR v.createdAt <= :toDate)
+            """)
+    Page<Video> findAdminVideos(
+            @Param("keyword") String keyword,
+            @Param("uploaderName") String uploaderName,
+            @Param("visibility") VideoVisibility visibility,
+            @Param("fromDate") Instant fromDate,
+            @Param("toDate") Instant toDate,
+            Pageable pageable);
+
     // Dashboard Overview data filter
     long countByUploader_Email(String email);
     long countByUploader_EmailAndVisibility(

@@ -90,6 +90,12 @@ public class SecurityConfig {
                                                 .requestMatchers("/api/admin/users/**")
                                                 .hasRole("ADMIN")
 
+                                                .requestMatchers("/api/admin/videos")
+                                                .hasRole("ADMIN")
+
+                                                .requestMatchers("/api/admin/videos/**")
+                                                .hasRole("ADMIN")
+
                                                 .requestMatchers("/api/admin/categories")
                                                 .hasRole("ADMIN")
 
