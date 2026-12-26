@@ -81,6 +81,9 @@ public class SecurityConfig {
                                                 .requestMatchers(HttpMethod.GET, "/api/admin/categories")
                                                 .permitAll()
 
+                                                .requestMatchers(HttpMethod.GET, "/api/admin/overview")
+                                                .hasRole("ADMIN")
+
                                                 .requestMatchers("/api/admin/categories")
                                                 .hasRole("ADMIN")
 

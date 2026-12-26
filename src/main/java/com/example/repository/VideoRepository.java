@@ -22,7 +22,8 @@ import org.springframework.data.repository.query.Param;
 public interface VideoRepository extends JpaRepository<Video, UUID> {
     List<Video> findByVisibilityAndStatus(
             VideoVisibility visibility,
-            VideoStatus status);
+            VideoStatus status
+        );
 
     List<Video> findByUploader_Email(String email);
 

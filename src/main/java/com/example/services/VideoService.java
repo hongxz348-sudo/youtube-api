@@ -186,7 +186,8 @@ public class VideoService {
                 categoryId,
                 VideoVisibility.PUBLIC,
                 VideoStatus.READY,
-                pageable).map(videoMapper::toResponse);
+                pageable
+            ).map(videoMapper::toResponse);
     }
 
     // Video Streaming
