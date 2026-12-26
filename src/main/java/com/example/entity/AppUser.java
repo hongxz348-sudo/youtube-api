@@ -53,6 +53,9 @@ public class AppUser {
     public void setHashedPassword(String hashedPassword) {
         this.hashedPassword = hashedPassword;
     }
+    public void setRole(UserRole role) {
+        this.role = role;
+    }
 
     
     // Getters

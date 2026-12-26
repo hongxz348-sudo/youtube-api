@@ -37,7 +37,7 @@ public class SecurityConfig {
                                 List.of("http://localhost:5173"));
 
                 configuration.setAllowedMethods(
-                                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                                List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 
                 configuration.setAllowedHeaders(
                                 List.of("Authorization", "Content-Type"));
@@ -82,6 +82,12 @@ public class SecurityConfig {
                                                 .permitAll()
 
                                                 .requestMatchers(HttpMethod.GET, "/api/admin/overview")
+                                                .hasRole("ADMIN")
+
+                                                .requestMatchers("/api/admin/users")
+                                                .hasRole("ADMIN")
+
+                                                .requestMatchers("/api/admin/users/**")
                                                 .hasRole("ADMIN")
 
                                                 .requestMatchers("/api/admin/categories")
